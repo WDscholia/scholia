@@ -100,3 +100,5 @@ ENV/
 
 # VirtualFish files
 .venv
+
+*.ttl

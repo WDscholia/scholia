@@ -53,6 +53,7 @@ Examples
 
 from __future__ import absolute_import, division, print_function
 
+from itertools import takewhile
 from random import randrange
 
 import requests
@@ -67,6 +68,31 @@ from urllib3.util.retry import Retry
 from .config import config
 
 
+class InitialDelayRetry(Retry):
+    """Retry that waits a fixed delay before the first retry.
+
+    urllib3's Retry hardcodes the first retry to 0 seconds. This subclass
+    overrides get_backoff_time() to return a fixed initial delay for the
+    first retry, then falls back to the standard exponential backoff.
+    """
+
+    def __init__(self, *args, initial_delay=0, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial_delay = initial_delay
+
+    def get_backoff_time(self):
+        consecutive_errors_len = len(
+            list(
+                takewhile(lambda x: x.redirect_location is None,
+                          reversed(self.history))
+            )
+        )
+        if consecutive_errors_len <= 1:
+            return self.initial_delay
+        return super().get_backoff_time()
+
+
+
 SPARQL_ENDPOINT = config['query-server'].get('sparql_endpoint')
 
 USER_AGENT = config['requests'].get('user_agent')
@@ -78,10 +104,11 @@ HEADERS = {'User-Agent': USER_AGENT}
 # header is considered
 # also coveres 502 bad gateway, 503 service unavailable,
 # 504 Gateway timeout
-_retry = Retry(
-    total=5, backoff_factor=1, status_forcelist=(429, 502, 503, 504),
+_retry = InitialDelayRetry(
+    total=5, backoff_factor=2.5, status_forcelist=(429, 502, 503, 504),
     allowed_methods=frozenset(['GET', 'POST']),
-    respect_retry_after_header=True, raise_on_status=False)
+    respect_retry_after_header=True, raise_on_status=False,
+    initial_delay=5)
 http_session = requests.Session()
 http_session.mount('https://', HTTPAdapter(max_retries=_retry))
 http_session.mount('http://', HTTPAdapter(max_retries=_retry))
