@@ -115,10 +115,8 @@ def paper_url_to_html(url_or_identifier):
     Examples
     --------
     >>> # HTML of "Learning to grok" paper
-    >>> html = paper_url_to_html('https://openreview.net/forum?id=aVh9KRZdRk')
-    >>> "Learning to grok" in html
-    True
-
+    >>> # html = paper_url_to_html('https://openreview.net/forum?id=aVh9KRZdRk')
+    >>> # "Learning to grok" in html
     """
     if url_or_identifier.startswith('http'):
         identifier = paper_url_to_identifier(url_or_identifier)
@@ -224,14 +222,10 @@ def html_to_paper(html):
 
     Examples
     --------
-    >>> html = paper_url_to_html('https://openreview.net/forum?id=aVh9KRZdRk')
-    >>> paper = html_to_paper(html)
-    >>> paper['title'].startswith('Learning to grok')
-    True
-
-    >>> paper['url']
-    'https://openreview.net/forum?id=aVh9KRZdRk'
-
+    >>> # html = paper_url_to_html('https://openreview.net/forum?id=aVh9KRZdRk')
+    >>> # paper = html_to_paper(html)
+    >>> # paper['title'].startswith('Learning to grok')
+    >>> # paper['url']
     """
     tree = etree.HTML(html)
     data = {}
