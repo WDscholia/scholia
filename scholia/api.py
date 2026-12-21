@@ -648,8 +648,8 @@ def rest_entity_to_name(entity, languages=None):
 
     Examples
     --------
-    >>> entity = wb_get_rest_entity('Q8219', ['en', 'mul'])
-    >>> name = rest_entity_to_name(entity)
+    >>> entity = wb_get_rest_entity('Q8219')
+    >>> name = rest_entity_to_name(entity, ['en', 'mul'])
     >>> name == 'Uta Frith'
     True
 
