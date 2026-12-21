@@ -1,0 +1,114 @@
+# Scholia
+
+> Scholia is a website that helps researchers find information about
+> scholarly articles, authors, venues, and topics based on Wikidata.
+
+Scholia provides structured scholarly data from Wikidata through HTML pages
+and SPARQL queries.
+
+## For LLM agents: Use SPARQL, not HTML scraping
+
+Each entity page (e.g. /work/Q123, /author/Q456) renders data panels via
+SPARQL queries. Instead of scraping HTML pages, LLM agents should use the
+underlying SPARQL queries directly.
+
+### Where the SPARQL templates are found
+
+The SPARQL query templates are stored in the Scholia GitHub repository:
+
+  https://github.com/WDScholia/scholia
+
+  Path: scholia/app/templates/<aspect>_<panel>.sparql
+
+Examples:
+  - scholia/app/templates/work_citations.sparql
+  - scholia/app/templates/author_list-of-publications.sparql
+  - scholia/app/templates/venue_most-cited-articles.sparql
+
+Raw file access (replace branch with master or main):
+  https://raw.githubusercontent.com/WDScholia/scholia/master/scholia/app/templates/work_citations.sparql
+
+### How the templates work
+
+The .sparql files are Jinja2 templates. Key things to know:
+
+- `{{ q }}` is a placeholder for the Wikidata QID (e.g. Q133847092)
+- `{% import 'sparql-helpers.sparql' %}` imports helper macros
+- `languages` is a list of language codes (see below)
+
+### The `languages` variable
+
+The `languages` list determines which label/description languages are
+requested. By default it contains:
+
+1. The browser's accepted languages (from the Accept-Language header)
+2. `en` (English) — always included
+3. `mul` (multiple languages) — always included
+
+For example, a browser set to "en-US" produces: `["en-US", "en", "mul"]`
+
+### The sparql_helpers macros
+
+The file `sparql-helpers.sparql` (same directory) defines Jinja2 macros
+for adding label and description lookups:
+
+#### `labels(["?var"], languages)`
+
+Adds `OPTIONAL` clauses to fetch `rdfs:label` for each variable in each
+language. For `labels(["?_author"], ["en-US", "en", "mul"])` this renders to:
+
+```sparql
+OPTIONAL { ?_author <http://www.w3.org/2000/01/rdf-schema#label> ?_authorLabel. FILTER(LANG(?_authorLabel) = "en-US") }
+OPTIONAL { ?_author <http://www.w3.org/2000/01/rdf-schema#label> ?_authorLabel. FILTER(LANG(?_authorLabel) = "en") }
+OPTIONAL { ?_author <http://www.w3.org/2000/01/rdf-schema#label> ?_authorLabel. FILTER(LANG(?_authorLabel) = "mul") }
+```
+
+#### `descriptions(["?var"], languages)`
+
+Same pattern but fetches `schema:description` instead of `rdfs:label`.
+For `descriptions(["?_author"], ["en-US", "en", "mul"])`:
+
+```sparql
+OPTIONAL { ?_author <http://schema.org/description> ?_authorDescription. FILTER(LANG(?_authorDescription) = "en-US") }
+OPTIONAL { ?_author <http://schema.org/description> ?_authorDescription. FILTER(LANG(?_authorDescription) = "en") }
+OPTIONAL { ?_author <http://schema.org/description> ?_authorDescription. FILTER(LANG(?_authorDescription) = "mul") }
+```
+
+There are also `_unbound` variants (`labels_unbound`, `descriptions_unbound`)
+that handle variables which may not be bound in all query branches.
+
+### Rendering a template
+
+To use a template:
+
+1. Download the .sparql file from GitHub (raw URL above)
+2. Replace `{{ q }}` with the actual QID (e.g. Q133847092)
+3. Set `languages` to `["en", "mul"]` (or include your preferred languages)
+4. Expand the `sparql_helpers` macros using the definitions in
+   sparql-helpers.sparql (shown above)
+5. Send the resulting SPARQL to the Wikidata Query Service
+
+### Wikidata Query Service
+
+All Scholia data originates from Wikidata. Send rendered SPARQL queries to:
+
+  https://query.wikidata.org/sparql
+
+### Available aspects
+
+Entity pages follow the pattern /<aspect>/<QID>:
+
+- work, author, organization, venue, topic, publisher, series
+- award, catalogue, chemical, clinical-trial, country, dataset, disease
+- event, gene, language, license, location, ontology, pathway, protein
+- software, taxon, wikiproject
+
+For each aspect, the available panels correspond to the .sparql template
+filenames: <aspect>_<panel>.sparql
+
+## Pages
+
+- [Home](https://scholia.toolforge.org/)
+- [About](https://scholia.toolforge.org/about)
+- [FAQ](https://scholia.toolforge.org/faq)
+- [Source code (GitHub)](https://github.com/WDScholia/scholia)

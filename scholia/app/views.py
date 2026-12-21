@@ -5,7 +5,7 @@ import re
 
 from flask import (Blueprint, current_app, jsonify, redirect,
                    render_template as render_template_base,
-                   request, Response, url_for)
+                   request, Response, send_from_directory, url_for)
 from jinja2 import TemplateNotFound
 from werkzeug.exceptions import ServiceUnavailable
 from werkzeug.routing import BaseConverter
@@ -49,7 +49,6 @@ Allow: /venue/$
 Allow: /work/$
 Disallow: /
 """
-
 
 class RegexConverter(BaseConverter):
     """Converter for regular expression routes.
@@ -3329,6 +3328,19 @@ def show_robots_txt():
 
     """
     return Response(ROBOTS_TXT, mimetype="text/plain")
+
+
+@main.route('/llms.txt')
+def show_llms_txt():
+    """Return llms.txt file for LLM agent discovery.
+
+    Returns
+    -------
+    response : flask.Response
+        Plain text with llms.txt content directing LLM agents to use
+        SPARQL queries against Wikidata instead of scraping HTML pages.
+    """
+    return send_from_directory('static', 'llms.txt', mimetype='text/plain')
 
 
 @main.route('/sponsor/' + q_pattern)
