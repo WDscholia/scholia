@@ -293,7 +293,7 @@ def wb_get_entities(
             "action": "wbgetentities",
             "format": "json",
             "ids": ids,
-            "maxlag": 5,  # be polite with Wikidata replicas
+            "maxlag": 15,  # be polite with Wikidata replicas
         }
         # Allow caller to pass props, languages, normalize, redirects, etc.
         params.update(extra_params)
