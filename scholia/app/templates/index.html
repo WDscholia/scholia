@@ -18,10 +18,11 @@
   <div class="card-body">
     Scholia is a service that creates visual scholarly profiles for
     <a href="topic/">topics</a>,
-    <a href="author/">people</a>,
-    <a href="organization/">organizations</a>,
-    <a href="taxon">species</a>,
-    <a href="chemical">chemicals</a>, etc
+    {% if aspect_enabled('author') %}<a href="author/">people</a>,{% endif %}
+    {% if aspect_enabled('organization') %}<a href="organization/">organizations</a>,{% endif %}
+    {% if aspect_enabled('taxon') %}<a href="taxon">species</a>,{% endif %}
+    {% if aspect_enabled('chemical') %}<a href="chemical">chemicals</a>,{% endif %}
+    {% if aspect_enabled('chemical-class') %}<a href="chemical-class">chemical classes</a>,{% endif %} etc
     using bibliographic and other information in Wikidata.
     <a href="about">More info...</a></div>
 </div>
@@ -56,18 +57,23 @@
     </div>
     <div class="card-body">
       <dl>
+	{% if aspect_enabled('author') %}
 	<dt><a href="author/Q18618629">Denny Vrandečić</a></dt>
 	<dd>
 	  View the researcher profile for the Semantic Web researcher Denny Vrandečić.
 	  It shows his papers, co-authors, etc.
 	</dd>
+	{% endif %}
 	
+	{% if aspect_enabled('organization') %}
 	<dt><a href="organization/Q1269766">Technical University of Denmark</a></dt>
 	<dd>
 	  View the profile for an organization: People associated with the organization, 
 	  their publications, the co-author patterns, etc.
 	</dd>
+	{% endif %}
 	
+	{% if aspect_enabled('venue') %}
 	<dt>
 	  <a href="venue/Q1981225">NeuroImage</a>
 	</dt>
@@ -76,7 +82,9 @@
 	  Here, the <em>NeuroImage</em> journal, its recently published papers, 
 	  authors, topics, citation pattern, etc.
 	</dd>
+	{% endif %}
 	
+	{% if aspect_enabled('publisher') %}
 	<dt>
 	  <a href="publisher/Q233358">Public Library of Science</a>
 	</dt>
@@ -84,25 +92,31 @@
 	  View information about a publisher, here
 	  <em>Public Library of Science</em>, with, e.g., the journals it publishes.
 	</dd>
+	{% endif %}
 	
+	{% if aspect_enabled('topic') %}
 	<dt>
 	  <a href="topic/Q84263196">COVID-19</a>
 	</dt>
 	<dd>
 	  View information about the authors or journals publishing on <em>COVID-19</em>.
 	</dd>
+	{% endif %}
 	
-        <dt>
+        {% if aspect_enabled('topic') %}
+	<dt>
 	  <a href="topic/Q202864">Zika virus</a>
 	</dt>
 	<dd>
 	  View information about the authors or journals publishing on <em>Zika virus</em>.
 	</dd>
+	{% endif %}
       </dl>
     </div>
     
   </div>
   
+  {% if aspect_enabled('author') or aspect_enabled('organization') %}
   <div class="card mb-4 box-shadow">
     <div class="card-header">
       <h4 class="my-0 font-weight-normal">Combinations</h4>
@@ -111,6 +125,7 @@
       <p>Scholia can show multiple items together.</p>
       
       <dl>
+	{% if aspect_enabled('organization') %}
 	<dt>
 	  <a href="organizations/Q1269766,Q193196">Technical University of Denmark and University College London</a>
 	</dt>
@@ -118,30 +133,37 @@
 	  Compare two or more organizations. Here a comparison between two universities with
 	  collaborating researchers, number of publications and citations.
 	</dd>
+	{% endif %}
       </dl>
       
       <dl>
+	{% if aspect_enabled('author') %}
 	<dt>
 	  <a href="authors/Q80,Q6135847,Q30085536">Tim Berners-Lee, James Hendler and Ruben Verborgh</a></dt>
         <dd>
 	  Compare three Semantic Web researchers. 
 	</dd>
+	{% endif %}
       </dl>
       
       <dl>
+	{% if aspect_enabled('organization') and aspect_enabled('topic') %}
 	<dt>
 	  <a href="organization/Q1305486/topic/Q68854">University of Costa Rica and snakebites</a></dt>
         <dd>
 	  Explore what people affiliated with this institution have published on the topic. 
 	</dd>
+	{% endif %}
       </dl>
 
       <dl>
+	{% if aspect_enabled('organization') and aspect_enabled('use') %}
 	<dt>
 	  <a href="organization/Q319078/use/Q326489">University of Melbourne and ggplot2</a></dt>
         <dd>
 	  Explore what people affiliated with this institution have published using this open-source data visualization software. 
 	</dd>
+	{% endif %}
       </dl>
 
 
@@ -149,7 +171,9 @@
 
     </div>
   </div>
+  {% endif %}
   
+  {% if aspect_enabled('venue') or aspect_enabled('organization') or aspect_enabled('author') or aspect_enabled('work') %}
   <div class="card mb-4 box-shadow">
     <div class="card-header">
       <h4 class="my-0 font-weight-normal">Redirects</h4>
@@ -158,30 +182,43 @@
       <p>If you know the external identifier of a concept, then Scholia can make a lookup based on it:</p>
       
       <dl>
+	{% if aspect_enabled('venue') %}
 	<dt><a href="issn/2050-084X">issn/2050-084X</a></dt>
 	<dd>Look up by ISSN. This will identify the eLife journal.</dd>
+	{% endif %}
 	
+	{% if aspect_enabled('organization') %}
 	<dt><a href="ror/032q98j12">ror/032q98j12</a></dt>
 	<dd>Redirect also works for organizations with the Research Organisation Registry (ROR) identifier, here the Wikimedia Foundation.</dd>
+	{% endif %}
 
+	{% if aspect_enabled('author') %}
 	<dt><a href="orcid/0000-0002-5494-8126">orcid/0000-0002-5494-8126</a></dt>
 	<dd>Lookup 0000-0002-5494-8126 that is identifying Carol Greider.</dd>
+	{% endif %}
 
+	{% if aspect_enabled('author') %}
 	<dt><a href="github/vedina">github/vedina</a></dt>
 	<dd>
 	  Redirect via GitHub username, here @vedina to Nina Jeliazkova.
 	</dd>
+	{% endif %}
 
+	{% if aspect_enabled('work') %}
 	<dt><a href="doi/10.1186/S13321-016-0161-3">doi/10.1186/S13321-016-0161-3</a></dt>
 	<dd>Redirect via a DOI.</dd>
+	{% endif %}
 	
+	{% if aspect_enabled('author') %}
 	<dt><a href="viaf/59976288">viaf/59976288</a></dt>
 	<dd>Redirect via VIAF identifier, here to Ben Feringa</dd>
+	{% endif %}
 
       </dl>
 
     </div>
   </div>
+  {% endif %}
 </div>
 
 

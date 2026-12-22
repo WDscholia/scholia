@@ -190,7 +190,9 @@ def app(tmp_path):
     """Return the web application with a small aspect cache."""
     pytest.importorskip('flask_bootstrap')
     from scholia.app import create_app
-    app = create_app(text_to_topic_q_text_enabled=False)
+    # All aspects, whatever a scholia.ini in the working directory says
+    app = create_app(text_to_topic_q_text_enabled=False,
+                     enabled_aspects='all')
     path = tmp_path / 'cache.bin'
     names = aspect_codes()
     write_small_cache(path, [0, names.index('author') + 1,

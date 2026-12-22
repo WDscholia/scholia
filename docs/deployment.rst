@@ -224,7 +224,9 @@ A URL with only an item, such as ``/Q42``, redirects to the page of the
 item's aspect, such as ``/author/Q42``. Scholia takes that aspect from the
 cache. Items that are not in the cache go to the topic aspect, from where
 users can switch to any other aspect. Some redirects from other
-identifiers end there too, such as ``/twitter/...``.
+identifiers end there too, such as ``/twitter/...``. On an instance that
+shows only some aspects (``[aspects]`` in `scholia.ini`_), items of the
+other aspects go to the topic aspect as well.
 
 The web application checks once a minute whether the file was replaced by
 a refresh, so it needs no restart. Without a cache file, every item goes to
@@ -261,14 +263,15 @@ The ``[aspect-cache]`` section of ``scholia.ini`` sets:
 Some aspects only
 ~~~~~~~~~~~~~~~~~
 
-An instance that shows only a few aspects can build a smaller cache,
-much faster:
+An instance that shows only a few aspects (``[aspects]`` in
+`scholia.ini`_) can build a smaller cache, much faster, for those aspects:
 
 .. code-block:: sh
 
-    $ scholia refresh-aspect-cache --aspects=chemical,chemical_class
+    $ scholia refresh-aspect-cache --aspects=chemical,chemical-class
 
-Items of other aspects are then not in the cache.
+Items of other aspects are then not in the cache, and go to the topic
+aspect, as they would anyway on that instance.
 
 Run time
 ~~~~~~~~

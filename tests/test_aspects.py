@@ -1,0 +1,99 @@
+"""Tests for restricting a Scholia instance to some aspects."""
+
+import pytest
+
+from scholia.aspects import (navbar_menus, normalize_aspect,
+                                 parse_enabled_aspects)
+
+
+def test_parse_enabled_aspects():
+    """Test parsing of the [aspects] enabled option."""
+    assert parse_enabled_aspects('all') is None
+    assert parse_enabled_aspects('') is None
+    assert parse_enabled_aspects('chemical,\nchemical_class') == frozenset(
+        ['chemical', 'chemical-class', 'topic'])
+    assert parse_enabled_aspects(['author']) == frozenset(['author', 'topic'])
+    with pytest.raises(ValueError):
+        parse_enabled_aspects('chemical, nonsense')
+
+
+def test_normalize_aspect():
+    """Test mapping of names and URL path segments to aspects."""
+    assert normalize_aspect('chemical-class') == 'chemical-class'
+    assert normalize_aspect('clinical_trial') == 'clinical-trial'
+    assert normalize_aspect('podcast-season') == 'podcast'
+    assert normalize_aspect('works') == 'work'
+    assert normalize_aspect('search') is None
+    assert normalize_aspect('<regex(r"Q[1-9]\\d*"):q>') is None
+
+
+def test_navbar_menus():
+    """Test that the navigation bar only lists enabled aspects."""
+    assert len(navbar_menus(None)) == 8
+
+    menus = navbar_menus(parse_enabled_aspects('chemical, chemical-class'))
+    assert [menu['label'] for menu in menus] == ['Topic']
+    assert [item['endpoint'] for item in menus[0]['items']] == [
+        'app.show_topic_index', 'app.show_chemical_index',
+        'app.show_chemical_class_index']
+
+
+@pytest.fixture
+def client():
+    """Return a test client for an instance with two chemistry aspects."""
+    pytest.importorskip('flask_bootstrap')
+    from scholia.app import create_app
+    app = create_app(text_to_topic_q_text_enabled=False,
+                     enabled_aspects='chemical, chemical-class')
+    app.config['TESTING'] = True
+    return app.test_client()
+
+
+def test_enabled_aspects_are_served(client):
+    """Test that the pages of enabled aspects are served."""
+    for path in ['/', '/chemical/', '/chemical-class/', '/topic/',
+                 '/chemical/Q2270', '/chemical-class/Q11173', '/topic/Q2270']:
+        assert client.get(path).status_code == 200, path
+
+
+def test_disabled_aspects_fall_back_to_topic(client):
+    """Test that items of disabled aspects are shown as topics."""
+    response = client.get('/author/Q80')
+    assert response.status_code == 302
+    assert response.headers['Location'].endswith('/topic/Q80')
+
+    response = client.get('/podcast-episode/Q80')
+    assert response.headers['Location'].endswith('/topic/Q80')
+
+
+def test_disabled_aspect_pages_are_not_found(client):
+    """Test that other pages of disabled aspects give a 404."""
+    for path in ['/author/', '/authors/Q80,Q81', '/author/Q80/curation',
+                 '/organization/Q1/topic/Q2', '/author/Q80/latest-works/rss']:
+        assert client.get(path).status_code == 404, path
+
+
+def test_q_redirect_falls_back_to_topic(client, monkeypatch):
+    """Test that /Q... redirects items of disabled aspects to topic."""
+    class FakeLookup:
+        def aspect(self, q, default='topic'):
+            return {'Q80': 'author', 'Q11173': 'chemical_class'}[q]
+
+    monkeypatch.setattr(client.application, 'aspect_lookup', FakeLookup())
+    response = client.get('/Q80')
+    assert response.headers['Location'].endswith('/topic/Q80')
+
+    response = client.get('/Q11173')
+    assert response.headers['Location'].endswith('/chemical-class/Q11173')
+
+
+def test_navbar_and_robots_only_list_enabled_aspects(client):
+    """Test that navigation and robots.txt leave out disabled aspects."""
+    html = client.get('/chemical/').get_data(as_text=True)
+    assert 'href="/chemical-class/"' in html
+    assert 'href="/author/"' not in html
+    assert '"enabledAspects": ["chemical", "chemical-class", "topic"]' in html
+
+    robots = client.get('/robots.txt').get_data(as_text=True)
+    assert 'Allow: /topic/$' in robots
+    assert 'Allow: /author/$' not in robots

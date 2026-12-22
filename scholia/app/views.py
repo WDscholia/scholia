@@ -4,7 +4,7 @@ import datetime
 import os
 import re
 
-from flask import (Blueprint, current_app, jsonify, redirect,
+from flask import (Blueprint, abort, current_app, jsonify, redirect,
                    render_template as render_template_base,
                    request, Response, url_for)
 from jinja2 import TemplateNotFound
@@ -35,6 +35,7 @@ from ..utils import (remove_special_characters_url, sanitize_q, string_to_list,
 from ..wikipedia import q_to_bibliography_templates
 from ..config import config
 from scholia import __version__
+from ..aspects import FALLBACK_ASPECT, navbar_menus, normalize_aspect
 
 
 ROBOTS_TXT = """User-agent: *
@@ -109,6 +110,38 @@ DOI_PATTERN = re.compile(r'10\.\d{4,9}/[\[\]\-._;()/:A-Z0-9<>]+',
 ASPECT_PATTERN = '<regex("[a-zA-Z]+"):aspect>'
 
 
+def enabled_aspects():
+    """Return the aspects enabled for this instance.
+
+    Returns
+    -------
+    enabled : frozenset of str or None
+        Enabled aspects, or None if all aspects are enabled.
+
+    """
+    return getattr(current_app, 'enabled_aspects', None)
+
+
+def is_aspect_enabled(aspect):
+    """Test whether an aspect is enabled for this instance.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect name, e.g., 'chemical-class' or 'chemical_class'.
+
+    Returns
+    -------
+    enabled : bool
+        True if the aspect is enabled or is not an aspect that can be
+        switched off.
+
+    """
+    enabled = enabled_aspects()
+    aspect = normalize_aspect(aspect)
+    return enabled is None or aspect is None or aspect in enabled
+
+
 def get_js_config():
     """Return dictionary with Javascript configuration.
 
@@ -118,9 +151,11 @@ def get_js_config():
         Configuration to Javascript as a dict.
 
     """
+    enabled = enabled_aspects()
     return {
         "sparqlEndpointName":
         config['query-server'].get('sparql_endpoint_name'),
+        "enabledAspects": None if enabled is None else sorted(enabled),
     }
 
 
@@ -172,6 +207,43 @@ def inject_js_config():
 
     """
     return dict(js_config=get_js_config())
+
+
+@main.context_processor
+def inject_aspects():
+    """Return aspect information for injection in templates.
+
+    Returns
+    -------
+    context : dict
+        The function `aspect_enabled` and the navigation bar menus for the
+        enabled aspects.
+
+    """
+    return dict(aspect_enabled=is_aspect_enabled,
+                navbar_menus=navbar_menus(enabled_aspects()))
+
+
+@main.before_request
+def restrict_to_enabled_aspects():
+    """Block pages of aspects that are not enabled.
+
+    The page of an item in a disabled aspect, e.g., /author/Q5, redirects
+    to the item's topic page. Other pages of a disabled aspect, such as
+    its index page, give a 404.
+
+    """
+    rule = request.url_rule
+    if rule is None or enabled_aspects() is None:
+        return None
+    view_args = request.view_args or {}
+    segment = view_args.get('aspect') or rule.rule.lstrip('/').split('/')[0]
+    if is_aspect_enabled(segment):
+        return None
+    if set(view_args) == {'q'} and rule.rule.count('/') == 2:
+        return redirect(url_for('app.show_' + FALLBACK_ASPECT,
+                                q=view_args['q']), code=302)
+    abort(404)
 
 
 @main.errorhandler(ServiceUnavailable)
@@ -319,11 +391,13 @@ def redirect_q(q):
 
     """
     aspect = current_app.aspect_lookup.aspect(q)
+    if not is_aspect_enabled(aspect):
+        aspect = FALLBACK_ASPECT
     try:
         url = url_for('app.show_' + aspect, q=q)
     except BuildError:
         # An aspect in the cache without a page in this version
-        url = url_for('app.show_topic', q=q)
+        url = url_for('app.show_' + FALLBACK_ASPECT, q=q)
     return redirect(url, code=302)
 
 
@@ -3096,7 +3170,12 @@ def show_robots_txt():
     Disallow: /
 
     """
-    return Response(ROBOTS_TXT, mimetype="text/plain")
+    lines = [
+        line for line in ROBOTS_TXT.splitlines()
+        if not line.startswith('Allow: /')
+        or is_aspect_enabled(line[len('Allow: /'):].split('/')[0])
+    ]
+    return Response('\n'.join(lines) + '\n', mimetype="text/plain")
 
 
 @main.route('/llms.txt')

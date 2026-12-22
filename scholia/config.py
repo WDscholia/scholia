@@ -27,6 +27,9 @@ rest_api_endpoint = https://www.wikidata.org/w/rest.php
 # QLever statistics (JSON), for the number of triples on /statistics
 stats_url = https://qlever.dev/api/wikidata?cmd=stats
 
+[aspects]
+enabled = all
+
 [requests]
 # Wikimedia's rate limits are stricter without a full URL or an email address
 user_agent = Scholia/0.3 (https://scholia.toolforge.org/)
