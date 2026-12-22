@@ -7,6 +7,7 @@ from flask import Flask
 from flask_bootstrap import Bootstrap, StaticCDN
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from ..aspectcache import AspectLookup
 from ..text import TextToTopicQText
 
 
@@ -55,5 +56,8 @@ def create_app(text_to_topic_q_text_enabled=True, third_parties_enabled=False):
         app.text_to_topic_q_text = TextToTopicQText()
 
     app.third_parties_enabled = third_parties_enabled
+
+    # Aspect of each Wikidata item, for redirects from /<q>
+    app.aspect_lookup = AspectLookup()
 
     return app

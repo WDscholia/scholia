@@ -40,6 +40,9 @@ Build the cache for all aspects, or only for some::
 The file path, the endpoints and the page size are set in the
 ``[aspect-cache]`` section of scholia.ini.
 
+The web application reads the cache through :class:`AspectLookup`, which
+picks up a new file by itself.
+
 """
 
 import datetime
@@ -70,6 +73,12 @@ SCHOLARLY_ASPECT = 'work'
 
 #: The array of codes grows in steps of this many bytes.
 GROW_STEP = 1 << 24
+
+#: Seconds between checks of AspectLookup for a new cache file.
+CHECK_INTERVAL = 60
+
+#: Age in seconds from which AspectLookup logs that the cache is old.
+STALE_AGE = 2 * 24 * 3600
 
 ITEM_PATTERN = re.compile(rb'/entity/Q(\d+)>')
 
@@ -483,3 +492,85 @@ class AspectCache(object):
         if code == 0 or code > len(self._aspects):
             return default
         return self._aspects[code - 1]
+
+
+class AspectLookup(object):
+    """Look up aspects in the cache file, following its updates.
+
+    The file is opened on the first lookup. After that, at most once every
+    :data:`CHECK_INTERVAL` seconds, it checks whether the file was replaced
+    by a refresh, and if so, opens the new one. Without a usable file,
+    every item gets the default aspect. A missing, unreadable or old file
+    is logged as a warning, once.
+
+    Parameters
+    ----------
+    path : str or None
+        Path of the cache file. Default from the configuration.
+
+    Examples
+    --------
+    >>> lookup = AspectLookup('no-such-file.bin')
+    >>> lookup.aspect('Q42')
+    'topic'
+
+    """
+
+    def __init__(self, path=None):
+        """Set up the lookup; the file is opened on first use."""
+        self.path = path or config['aspect-cache'].get('path')
+        self._cache = None
+        self._mtime = None
+        self._checked = None
+        self._warned = None
+
+    def _warn_once(self, key, message, *args):
+        if self._warned != key:
+            self._warned = key
+            logger.warning(message, *args)
+
+    def _update(self):
+        now = time.monotonic()
+        if self._checked is not None and now - self._checked < CHECK_INTERVAL:
+            return
+        self._checked = now
+        try:
+            mtime = os.stat(self.path).st_mtime
+        except OSError:
+            self._warn_once('missing', 'No aspect cache %s; build it with '
+                            '"scholia refresh-aspect-cache"', self.path)
+            return
+        if mtime != self._mtime:
+            try:
+                self._cache = AspectCache(self.path)
+            except (OSError, ValueError) as exception:
+                self._warn_once(('unreadable', mtime),
+                                'Cannot read aspect cache %s: %s',
+                                self.path, exception)
+                return
+            self._mtime = mtime
+        if time.time() - mtime > STALE_AGE:
+            self._warn_once(('old', mtime), 'Aspect cache %s is from %s',
+                            self.path, self._cache.header.get('created'))
+
+    def aspect(self, q, default='topic'):
+        """Return the aspect of an item.
+
+        Parameters
+        ----------
+        q : str or int
+            Wikidata item identifier, e.g. 'Q42', or its number.
+        default : str
+            Aspect for items without a known aspect, and for all items
+            while there is no usable cache file.
+
+        Returns
+        -------
+        aspect : str
+            Aspect name as in ASPECT_CLASSES, e.g. 'chemical_class'.
+
+        """
+        self._update()
+        if self._cache is None:
+            return default
+        return self._cache.aspect(q, default=default)

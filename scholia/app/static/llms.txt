@@ -23,3 +23,4 @@ and properties, get statements, follow the class hierarchy, and run SPARQL.
 Use Scholia only for what it adds: the ready-made queries of its aspect
 pages, described below.
 
+

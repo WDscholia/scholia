@@ -59,6 +59,11 @@ The webapp displays scholarly profiles for individual researchers, research topi
 
 The information displayed on the page is only what is available in Wikidata.
 
+A URL with only a Wikidata item, such as https://scholia.toolforge.org/Q8219,
+redirects to the aspect that fits the item. Scholia looks the aspect up in
+a cache that is refreshed daily; items not in the cache go to the topic
+aspect.
+
 Run locally after installing with ``pip``:
 
 .. code-block:: sh

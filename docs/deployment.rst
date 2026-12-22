@@ -19,6 +19,20 @@ Items get an aspect from their 'instance of' (P31) values, using the class
 lists in ``scholia/aspectclasses.py``. Items that match none of them, and
 items created after the last refresh, are not in the cache.
 
+How Scholia uses the cache
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A URL with only an item, such as ``/Q42``, redirects to the page of the
+item's aspect, such as ``/author/Q42``. Scholia takes that aspect from the
+cache. Items that are not in the cache go to the topic aspect, from where
+users can switch to any other aspect. Some redirects from other
+identifiers end there too, such as ``/twitter/...``.
+
+The web application checks once a minute whether the file was replaced by
+a refresh, so it needs no restart. Without a cache file, every item goes to
+the topic aspect. The log then has a warning, as it has when the cache is
+more than two days old.
+
 Configuration
 ~~~~~~~~~~~~~
 
@@ -239,5 +253,6 @@ checkout, also in Gitpod. For all aspects this takes a few minutes. When
 working on some aspects only, ``--aspects=...`` is much faster, see `Some
 aspects only`_. The file ``aspect-cache.bin`` is ignored by git.
 
-A development copy needs no regular refresh: run the command again when
-the cache should follow newer Wikidata data.
+Until the cache exists, ``/Q...`` URLs lead to the topic aspect. A
+development copy needs no regular refresh: run the command again when the
+cache should follow newer Wikidata data.

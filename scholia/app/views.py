@@ -9,14 +9,13 @@ from flask import (Blueprint, current_app, jsonify, redirect,
                    request, Response, url_for)
 from jinja2 import TemplateNotFound
 from werkzeug.exceptions import ServiceUnavailable
-from werkzeug.routing import BaseConverter
+from werkzeug.routing import BaseConverter, BuildError
 
-from ..api import (rest_entity_to_classes, rest_entity_to_name,
-                   rest_entity_to_smiles, search, wb_get_rest_entity)
+from ..api import (rest_entity_to_name, rest_entity_to_smiles, search,
+                   wb_get_rest_entity)
 from ..rss import (wb_get_author_latest_works, wb_get_venue_latest_works,
                    wb_get_topic_latest_works, wb_get_organization_latest_works,
                    wb_get_sponsor_latest_works)
-from ..aspectclasses import classes_to_aspect
 from ..arxiv import string_to_arxiv, string_to_arxivs
 from ..arxiv import get_metadata as get_arxiv_metadata
 from ..doi import string_to_doi, get_doi_metadata
@@ -271,7 +270,12 @@ def redirect_l(lexeme):
 
 @main.route("/" + q_pattern)
 def redirect_q(q):
-    """Detect and redirect to Scholia class page.
+    """Redirect to the page of the item's aspect.
+
+    The aspect is looked up in the aspect cache, see
+    :mod:`scholia.aspectcache`. Items that are not in the cache, e.g.
+    because they are newer than the cache, go to the topic aspect. Users
+    can switch to another aspect from there.
 
     Parameters
     ----------
@@ -279,21 +283,13 @@ def redirect_q(q):
         Wikidata item identifier
 
     """
+    aspect = current_app.aspect_lookup.aspect(q)
     try:
-        # Use the REST API to get entity information
-        entity = wb_get_rest_entity(q, timeout=2.0)
-
-        # Extract 'instance of' information
-        classes = rest_entity_to_classes(entity)
-
-        # match classes to aspect
-        aspect = classes_to_aspect(classes)
-    except Exception:
-        # fallback
-        aspect = 'topic'
-
-    method = 'app.show_' + aspect
-    return redirect(url_for(method, q=q), code=302)
+        url = url_for('app.show_' + aspect, q=q)
+    except BuildError:
+        # An aspect in the cache without a page in this version
+        url = url_for('app.show_topic', q=q)
+    return redirect(url, code=302)
 
 
 @main.route('/property/')

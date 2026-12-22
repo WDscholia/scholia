@@ -1,11 +1,14 @@
 """Test scholia.aspectcache."""
 
+import logging
+import os
 import re
 
 import pytest
 
 from scholia import aspectcache
-from scholia.aspectcache import (HEADER_SIZE, AspectCache, build_cache,
+from scholia.aspectcache import (FORMAT, HEADER_SIZE, AspectCache,
+                                 AspectLookup, aspect_codes, build_cache,
                                  parse_aspects, write_cache)
 from scholia.aspectclasses import ASPECT_CLASSES, classes_to_aspect
 
@@ -121,3 +124,76 @@ def test_classes_to_aspect_order():
         if aspect not in earlier:
             assert classes_to_aspect(classes[:1]) == aspect
     assert classes_to_aspect(['Q13442814', 'Q5']) == 'author'
+
+
+def write_small_cache(path, codes, aspects=None):
+    """Write a cache with the given codes per item number."""
+    header = {'format': FORMAT, 'aspects': aspects or aspect_codes(),
+              'created': '2026-12-22T00:00:00+00:00'}
+    write_cache(str(path), bytearray(codes), header)
+
+
+def test_lookup_follows_new_file(tmp_path, monkeypatch, caplog):
+    """Test a missing file, a new file, and a replaced file."""
+    monkeypatch.setattr(aspectcache, 'CHECK_INTERVAL', 0)
+    path = tmp_path / 'cache.bin'
+    lookup = AspectLookup(str(path))
+    author = aspect_codes().index('author') + 1
+    work = aspect_codes().index('work') + 1
+
+    with caplog.at_level(logging.WARNING):
+        assert lookup.aspect('Q1') == 'topic'
+        assert lookup.aspect('Q1') == 'topic'
+    assert len(caplog.records) == 1
+    assert 'No aspect cache' in caplog.text
+
+    write_small_cache(path, [0, author])
+    assert lookup.aspect('Q1') == 'author'
+
+    write_small_cache(path, [0, work])
+    os.utime(path, (1, 1))  # a new modification time, also on fast disks
+    with caplog.at_level(logging.WARNING):
+        assert lookup.aspect('Q1') == 'work'
+    assert 'is from 2026-12-22' in caplog.text
+
+
+def test_lookup_checks_at_most_once_per_interval(tmp_path):
+    """Test that a new file is not seen before the interval is over."""
+    path = tmp_path / 'cache.bin'
+    lookup = AspectLookup(str(path))
+    assert lookup.aspect('Q1') == 'topic'
+    write_small_cache(path, [0, 1])
+    assert lookup.aspect('Q1') == 'topic'
+
+
+@pytest.fixture
+def app(tmp_path):
+    """Return the web application with a small aspect cache."""
+    pytest.importorskip('flask_bootstrap')
+    from scholia.app import create_app
+    app = create_app(text_to_topic_q_text_enabled=False)
+    path = tmp_path / 'cache.bin'
+    names = aspect_codes()
+    write_small_cache(path, [0, names.index('author') + 1,
+                             names.index('chemical_class') + 1, 0,
+                             len(names) + 1],
+                      aspects=names + ['no_such_aspect'])
+    app.aspect_lookup = AspectLookup(str(path))
+    return app
+
+
+def test_redirect_q(app):
+    """Test that /<q> redirects to the aspect from the cache."""
+    client = app.test_client()
+    expected = {'Q1': '/author/Q1', 'Q2': '/chemical-class/Q2',
+                'Q3': '/topic/Q3', 'Q4': '/topic/Q4', 'Q99': '/topic/Q99'}
+    for q, location in expected.items():
+        response = client.get('/' + q)
+        assert response.status_code == 302
+        assert response.headers['Location'] == location
+
+
+def test_every_aspect_has_a_page(app):
+    """Test that each aspect in ASPECT_CLASSES has a show_ endpoint."""
+    for aspect in aspect_codes():
+        assert 'app.show_' + aspect in app.view_functions
