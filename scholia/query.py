@@ -83,6 +83,7 @@ class InitialDelayRetry(Retry):
         ----------
         initial_delay : int or float
             Delay in seconds before the first retry.
+
         """
         super().__init__(*args, **kwargs)
         self.initial_delay = initial_delay
