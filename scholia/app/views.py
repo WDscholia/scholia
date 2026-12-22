@@ -3347,6 +3347,45 @@ def show_llms_txt():
         return Response(f.read(), mimetype='text/plain')
 
 
+@main.route('/api/sparql/<aspect>/<qid>/<panel>')
+def api_sparql(aspect, qid, panel):
+    """Return rendered SPARQL query for an aspect, QID, and panel.
+
+    Renders the SPARQL template server-side so that LLM agents and other
+    clients can obtain clean, ready-to-use SPARQL queries without having
+    to parse Jinja2 templates themselves.
+
+    Parameters
+    ----------
+    aspect : str
+        The entity aspect (e.g. "work", "author", "venue").
+    qid : str
+        The Wikidata QID (e.g. "Q133847092").
+    panel : str
+        The panel name (e.g. "citations", "list-of-authors").
+
+    Returns
+    -------
+    response : flask.Response
+        The rendered SPARQL query, with mimetype application/sparql-query.
+
+    Notes
+    -----
+    The ``languages`` variable is fixed to ``['en', 'mul']`` in that order.
+    Clients can add additional OPTIONAL statements for specific languages
+    or replace the default OPTIONAL lines if they only need one language.
+
+    """
+    template_name = f'{aspect}_{panel}.sparql'
+    try:
+        rendered = render_template_base(
+            template_name, q=qid, languages=['en', 'mul'])
+    except TemplateNotFound:
+        return Response(f'Template not found: {template_name}',
+                        status=404, mimetype='text/plain')
+    return Response(rendered, mimetype='application/sparql-query')
+
+
 @main.route('/sponsor/' + q_pattern)
 def show_sponsor(q):
     """Return rendered HTML page for specific sponsor.
