@@ -27,6 +27,15 @@ rest_api_endpoint = https://www.wikidata.org/w/rest.php
 
 [requests]
 user_agent = Scholia/0.3 (github.com/ad-freiburg/scholia; qlever.scholia.wiki)
+
+[aspect-cache]
+# Aspect of each Wikidata item, built by `scholia refresh-aspect-cache`.
+# A relative path is relative to the working directory. The endpoints are
+# the main Wikidata graph and the scholarly-article graph.
+path = aspect-cache.bin
+endpoint = https://query-next.wikidata.org/sparql
+scholarly_endpoint = https://query-scholarly-next.wikidata.org/sparql
+page_size = 5000000
 """
 
 

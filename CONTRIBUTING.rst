@@ -126,3 +126,21 @@ And iframe formatting:
 5. Add the whole thing to your version/fork of the file
    https://github.com/WDscholia/scholia/tree/main/scholia/[…].
    Pull request to the main branch.
+
+Linking Wikidata classes to an aspect:
+
+Scholia picks the aspect of an item from its 'instance of' (P31) values.
+The classes of each aspect are listed in ``ASPECT_CLASSES`` in
+``scholia/aspectclasses.py``. The list is ordered: when an item has classes
+of several aspects, the aspect listed first wins. To link a new class to an
+aspect, add it to the aspect's list, with its label as comment:
+
+.. code:: python
+
+   ('chemical', [
+       'Q11173',  # chemical compound
+       ...
+   ]),
+
+The aspect cache (``scholia refresh-aspect-cache``) uses the same list, so
+a new class is in the cache after its next refresh.

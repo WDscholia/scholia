@@ -75,6 +75,14 @@ It is possible to use methods of the scholia package as a script:
     $ python -m scholia.query twitter-to-q fnielsen
     Q20980928
 
+The ``scholia`` command lists its subcommands with ``scholia --help``.
+One of them builds the aspect cache, which holds the Scholia aspect of each
+Wikidata item; see `docs/deployment.rst`_:
+
+.. code-block:: sh
+
+    $ scholia refresh-aspect-cache
+
 
 Contributing
 ------------
@@ -90,6 +98,7 @@ See file `CONTRIBUTING.rst`_ for technical details on how to improve Scholia.
 .. _CONTRIBUTING.rst: https://github.com/WDscholia/scholia/blob/main/CONTRIBUTING.rst
 .. _requirements.txt: https://github.com/WDscholia/scholia/blob/main/requirements.txt
 .. _runserver.py: https://github.com/WDscholia/scholia/blob/main/runserver.py
+.. _docs/deployment.rst: https://github.com/WDscholia/scholia/blob/main/docs/deployment.rst
 
 References
 ----------

@@ -102,3 +102,7 @@ ENV/
 .venv
 
 *.ttl
+
+# Aspect cache, built by scholia refresh-aspect-cache
+aspect-cache.bin
+aspect-cache.bin.tmp

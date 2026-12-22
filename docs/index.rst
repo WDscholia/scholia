@@ -16,6 +16,7 @@ bibliographic entries for use in LaTeX/BIBTeX.
    :caption: Contents:
 
    scholia.rst
+   deployment.rst
    contributing.rst
    issues.rst
 

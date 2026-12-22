@@ -4,15 +4,22 @@ Usage:
   scholia arxiv-to-quickstatements [options] <arxiv>
   scholia orcid-to-q <orcid>
   scholia string-to-type <string>
+  scholia refresh-aspect-cache [options]
   scholia run
 
 Options:
-  -o --output=file  Output filename, default output to stdout
+  -o --output=file     Output filename, default output to stdout. For
+                       refresh-aspect-cache: the cache file, default from
+                       the [aspect-cache] section of scholia.ini
+  --aspects=<aspects>  Comma-separated aspects to include in the cache,
+                       e.g. chemical,chemical_class [default: all]
 
 Examples
 --------
   $ python -m scholia orcid-to-q 0000-0001-6128-3356
   Q20980928
+
+  $ python -m scholia refresh-aspect-cache --aspects=chemical,chemical_class
 
 References
 ----------
@@ -36,6 +43,17 @@ def main():
     from docopt import docopt
 
     arguments = docopt(__doc__)
+
+    if arguments['refresh-aspect-cache']:
+        # Handled before --output is opened below, which would leave an
+        # empty, invalid cache file if the refresh fails.
+        import logging
+        from .aspectcache import parse_aspects, refresh
+        logging.basicConfig(level=logging.INFO,
+                            format='%(asctime)s %(message)s')
+        refresh(path=arguments['--output'],
+                aspects=parse_aspects(arguments['--aspects']))
+        return
 
     if arguments['--output']:
         output_filename = arguments['--output']

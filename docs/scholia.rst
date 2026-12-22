@@ -20,6 +20,22 @@ scholia.arxiv module
    :undoc-members:
    :show-inheritance:
 
+scholia.aspectcache module
+--------------------------
+
+.. automodule:: scholia.aspectcache
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scholia.aspectclasses module
+----------------------------
+
+.. automodule:: scholia.aspectclasses
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 scholia.github module
 ---------------------
 
