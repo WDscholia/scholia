@@ -216,7 +216,10 @@ function addReloadButton(element, callback) {
 // Queue for SPARQL requests, so that opening a page does not send many
 // queries to the SPARQL endpoint at once: at most SPARQL_MAX_CONCURRENT
 // requests run at the same time, and their starts are at least
-// SPARQL_MIN_INTERVAL_MS milliseconds apart.
+// SPARQL_MIN_INTERVAL_MS milliseconds apart. After the n-th response with
+// HTTP 429 (Too Many Requests) on a page, the next request waits another
+// 2^(n-1) seconds: 1 s, 2 s, 4 s, ... A successful request that started
+// after the last 429 resets this. Refused requests are not retried.
 const SPARQL_MAX_CONCURRENT = 2;
 const SPARQL_MIN_INTERVAL_MS = 200;
 
@@ -224,6 +227,9 @@ var sparqlQueue = [];
 var sparqlRunning = 0;
 var sparqlLastStart = 0;
 var sparqlTimer = null;
+var sparql429Count = 0;
+var sparqlNotBefore = 0;
+var sparqlLast429 = 0;
 
 
 function sparqlAjax(url, settings) {
@@ -247,7 +253,8 @@ function processSparqlQueue() {
         sparqlQueue.length === 0) {
         return;
     }
-    var wait = sparqlLastStart + SPARQL_MIN_INTERVAL_MS - Date.now();
+    var wait = Math.max(sparqlLastStart + SPARQL_MIN_INTERVAL_MS,
+                        sparqlNotBefore) - Date.now();
     if (wait > 0) {
         sparqlTimer = setTimeout(function () {
             sparqlTimer = null;
@@ -259,12 +266,27 @@ function processSparqlQueue() {
     var request = sparqlQueue.shift();
     sparqlRunning++;
     sparqlLastStart = Date.now();
+    var startedAt = sparqlLastStart;
     var jqXHR = (request.url === undefined)
         ? $.ajax(request.settings)
         : $.ajax(request.url, request.settings);
     jqXHR.done(function () {
+        // A request that was already running when a 429 came in does not
+        // show that the endpoint has recovered, so it does not reset.
+        if (sparql429Count > 0 && startedAt > sparqlLast429) {
+            sparql429Count = 0;
+            sparqlNotBefore = 0;
+        }
         request.deferred.resolveWith(this, arguments);
-    }).fail(function () {
+    }).fail(function (jqXHR) {
+        if (jqXHR.status === 429) {
+            sparql429Count++;
+            sparqlLast429 = Date.now();
+            var backoff = 1000 * Math.pow(2, sparql429Count - 1);
+            sparqlNotBefore = Math.max(sparqlNotBefore, Date.now() + backoff);
+            console.warn("SPARQL endpoint returned 429 (" + sparql429Count +
+                         " so far): next query in " + backoff / 1000 + " s");
+        }
         request.deferred.rejectWith(this, arguments);
     }).always(function () {
         sparqlRunning--;
