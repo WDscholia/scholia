@@ -77,10 +77,22 @@ class InitialDelayRetry(Retry):
     """
 
     def __init__(self, *args, initial_delay=0, **kwargs):
+        """Initialize with a fixed delay for the first retry.
+
+        Parameters
+        ----------
+        initial_delay : int or float
+            Delay in seconds before the first retry.
+        """
         super().__init__(*args, **kwargs)
         self.initial_delay = initial_delay
 
     def get_backoff_time(self):
+        """Return the backoff time for the next retry.
+
+        Returns the initial delay for the first retry, otherwise
+        falls back to the standard urllib3 exponential backoff.
+        """
         consecutive_errors_len = len(
             list(
                 takewhile(lambda x: x.redirect_location is None,
@@ -90,7 +102,6 @@ class InitialDelayRetry(Retry):
         if consecutive_errors_len <= 1:
             return self.initial_delay
         return super().get_backoff_time()
-
 
 
 SPARQL_ENDPOINT = config['query-server'].get('sparql_endpoint')
