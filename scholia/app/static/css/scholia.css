@@ -15,6 +15,9 @@
     --duration: 0.5s;
     --timing: ease;
 
+    /* height reserved for a table panel until its data arrives */
+    --empty-table-height: 400px;
+
     --theme-red: #de3030;
     --theme-blue: #506aa7;
     --theme-green: #09af8a;
@@ -298,4 +301,10 @@ a.dropdown-item.active {
 .dataTables_scrollHeadInner,
 table.dataTable {
     min-width: 100%;
+}
+
+/* Reserve vertical space for a table panel until its data arrives. This reduces
+   the number of SPARQL queries started when opening the page. */
+table[id$="-table"]:not(:has(thead, tbody)) {
+    height: var(--empty-table-height);
 }
