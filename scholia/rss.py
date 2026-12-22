@@ -253,6 +253,36 @@ def _value(item, field):
     return item[field]['value'] if field in item else ''
 
 
+def _raise_for_upstream_status(response):
+    """Raise an HTTP exception matching a failed upstream response.
+
+    Rate limiting (429) and gateway errors (502, 503, 504) from the
+    SPARQL endpoint are passed on to the client; any other non-200
+    status becomes a 500 Internal Server Error.
+
+    Parameters
+    ----------
+    response : requests.Response
+        Response from the SPARQL endpoint.
+
+    Raises
+    ------
+    werkzeug.exceptions.HTTPException
+        If the response status code is not 200.
+
+    """
+    if response.status_code == 429:
+        raise TooManyRequests()
+    elif response.status_code == 502:
+        raise BadGateway()
+    elif response.status_code == 503:
+        raise ServiceUnavailable()
+    elif response.status_code == 504:
+        raise GatewayTimeout()
+    elif response.status_code != 200:
+        raise InternalServerError()
+
+
 def entities_to_works_rss(entities):
     """Convert Wikidata entities to works rss.
 
@@ -372,16 +402,7 @@ def wb_get_author_latest_works(q):
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
 
-    if response.status_code == 429:
-        raise TooManyRequests()
-    elif response.status_code == 502:
-        raise BadGateway()
-    elif response.status_code == 503:
-        raise ServiceUnavailable()
-    elif response.status_code == 504:
-        raise GatewayTimeout()
-    elif response.status_code != 200:
-        raise InternalServerError()
+    _raise_for_upstream_status(response)
 
     data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
@@ -441,16 +462,7 @@ def wb_get_venue_latest_works(q):
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
 
-    if response.status_code == 429:
-        raise TooManyRequests()
-    elif response.status_code == 502:
-        raise BadGateway()
-    elif response.status_code == 503:
-        raise ServiceUnavailable()
-    elif response.status_code == 504:
-        raise GatewayTimeout()
-    elif response.status_code != 200:
-        raise InternalServerError()
+    _raise_for_upstream_status(response)
 
     data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
@@ -509,16 +521,7 @@ def wb_get_topic_latest_works(q):
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
 
-    if response.status_code == 429:
-        raise TooManyRequests()
-    elif response.status_code == 502:
-        raise BadGateway()
-    elif response.status_code == 503:
-        raise ServiceUnavailable()
-    elif response.status_code == 504:
-        raise GatewayTimeout()
-    elif response.status_code != 200:
-        raise InternalServerError()
+    _raise_for_upstream_status(response)
 
     data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
@@ -579,16 +582,7 @@ def wb_get_organization_latest_works(q):
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
 
-    if response.status_code == 429:
-        raise TooManyRequests()
-    elif response.status_code == 502:
-        raise BadGateway()
-    elif response.status_code == 503:
-        raise ServiceUnavailable()
-    elif response.status_code == 504:
-        raise GatewayTimeout()
-    elif response.status_code != 200:
-        raise InternalServerError()
+    _raise_for_upstream_status(response)
 
     data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
@@ -649,16 +643,7 @@ def wb_get_sponsor_latest_works(q):
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
 
-    if response.status_code == 429:
-        raise TooManyRequests()
-    elif response.status_code == 502:
-        raise BadGateway()
-    elif response.status_code == 503:
-        raise ServiceUnavailable()
-    elif response.status_code == 504:
-        raise GatewayTimeout()
-    elif response.status_code != 200:
-        raise InternalServerError()
+    _raise_for_upstream_status(response)
 
     data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
