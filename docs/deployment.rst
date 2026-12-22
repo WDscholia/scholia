@@ -160,3 +160,65 @@ The first refresh starts with the service. Its progress is in the log:
 
 To build the cache for some aspects only, add ``--aspects=...`` to the
 ``command`` of the service, see `Some aspects only`_.
+
+Own server
+~~~~~~~~~~
+
+On a server of your own, run the refresh from cron or a systemd timer, as
+the user that runs Scholia. The examples assume Scholia is installed in a
+virtual environment in ``/srv/scholia/venv`` and that ``/srv/scholia`` holds
+``scholia.ini``. The refresh starts in that directory, so it reads the same
+``scholia.ini`` as the web application and a relative ``path`` ends up in
+the same place.
+
+With cron, add a line like this with ``crontab -e``:
+
+.. code-block:: text
+
+    17 3 * * * cd /srv/scholia && venv/bin/scholia refresh-aspect-cache >> aspect-cache.log 2>&1
+
+With systemd, create ``/etc/systemd/system/scholia-aspect-cache.service``:
+
+.. code-block:: ini
+
+    [Unit]
+    Description=Refresh the Scholia aspect cache
+    Wants=network-online.target
+    After=network-online.target
+
+    [Service]
+    Type=oneshot
+    User=scholia
+    WorkingDirectory=/srv/scholia
+    ExecStart=/srv/scholia/venv/bin/scholia refresh-aspect-cache
+
+and ``/etc/systemd/system/scholia-aspect-cache.timer``:
+
+.. code-block:: ini
+
+    [Unit]
+    Description=Refresh the Scholia aspect cache daily
+
+    [Timer]
+    OnCalendar=daily
+    RandomizedDelaySec=1h
+    Persistent=true
+
+    [Install]
+    WantedBy=timers.target
+
+Then enable the timer, build the cache right away, and check the result:
+
+.. code-block:: sh
+
+    $ sudo systemctl daemon-reload
+    $ sudo systemctl enable --now scholia-aspect-cache.timer
+    $ sudo systemctl start scholia-aspect-cache.service
+    $ journalctl -u scholia-aspect-cache.service
+
+``Persistent=true`` makes a refresh missed while the server was off run at
+the next boot. A failed refresh is retried the next day; ``systemctl
+status scholia-aspect-cache.service`` shows whether the last one failed.
+
+To build the cache for some aspects only, add ``--aspects=...`` to the
+command, see `Some aspects only`_.
