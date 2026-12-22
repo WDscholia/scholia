@@ -1,20 +1,37 @@
 version: "2.2"
 
 services:
-    # RUN SCHOLIA ALONE 
+    # RUN SCHOLIA ALONE
     webapp:
         image: scholia
         build: .
         ports:
             - 8100:8100
-        volumes: 
+        volumes:
             - .:/scholia
+        depends_on:
+            - aspect-cache
 
     # RUN SCHOLIA WITH NGINX
     webapp_proxy:
         image: scholia
-        volumes: 
+        volumes:
             - .:/scholia
+        depends_on:
+            - aspect-cache
+
+    # REFRESH THE ASPECT CACHE ONCE A DAY (an hour after a failure)
+    aspect-cache:
+        image: scholia
+        build: .
+        volumes:
+            - .:/scholia
+        restart: unless-stopped
+        command: >
+            sh -c 'while true; do
+            if python -m scholia refresh-aspect-cache;
+            then sleep 86400; else sleep 3600; fi;
+            done'
 
     nginx:
         image: nginx

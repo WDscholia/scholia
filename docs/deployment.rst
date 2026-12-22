@@ -135,3 +135,28 @@ web service.
 
 An instance that shows only some aspects adds ``--aspects=...`` to the
 command of step 3, see `Some aspects only`_.
+
+Docker
+~~~~~~
+
+``docker-compose.yml`` has a service ``aspect-cache`` that refreshes the
+cache once a day, and an hour after a failed refresh. The web application
+services depend on it, so it starts with them:
+
+.. code-block:: sh
+
+    $ docker compose up webapp
+
+All services mount the checkout at ``/scholia`` and start in that
+directory, so the cache is ``aspect-cache.bin`` in the checkout, unless
+``scholia.ini`` sets another ``path``. The container runs as root, so the
+file is owned by root.
+
+The first refresh starts with the service. Its progress is in the log:
+
+.. code-block:: sh
+
+    $ docker compose logs -f aspect-cache
+
+To build the cache for some aspects only, add ``--aspects=...`` to the
+``command`` of the service, see `Some aspects only`_.
