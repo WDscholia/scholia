@@ -6,7 +6,7 @@ import re
 
 from flask import (Blueprint, current_app, jsonify, redirect,
                    render_template as render_template_base,
-                   request, Response, send_from_directory, url_for)
+                   request, Response, url_for)
 from jinja2 import TemplateNotFound
 from werkzeug.exceptions import ServiceUnavailable
 from werkzeug.routing import BaseConverter
