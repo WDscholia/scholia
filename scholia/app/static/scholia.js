@@ -213,12 +213,73 @@ function addReloadButton(element, callback) {
     }
 }
 
+// Queue for SPARQL requests, so that opening a page does not send many
+// queries to the SPARQL endpoint at once: at most SPARQL_MAX_CONCURRENT
+// requests run at the same time, and their starts are at least
+// SPARQL_MIN_INTERVAL_MS milliseconds apart.
+const SPARQL_MAX_CONCURRENT = 2;
+const SPARQL_MIN_INTERVAL_MS = 200;
+
+var sparqlQueue = [];
+var sparqlRunning = 0;
+var sparqlLastStart = 0;
+var sparqlTimer = null;
+
+
+function sparqlAjax(url, settings) {
+    // Queue a SPARQL request. Takes the same arguments as $.ajax(url,
+    // settings) or $.ajax(settings) and returns a promise that supports
+    // .then(), .done(), .fail() and .always() like the jqXHR of $.ajax.
+    if (typeof url === 'object') {
+        settings = url;
+        url = undefined;
+    }
+    var deferred = $.Deferred();
+    sparqlQueue.push({ url: url, settings: settings || {}, deferred: deferred });
+    processSparqlQueue();
+    return deferred.promise();
+}
+
+
+function processSparqlQueue() {
+    // Start the next queued SPARQL request if the limits allow it.
+    if (sparqlTimer !== null || sparqlRunning >= SPARQL_MAX_CONCURRENT ||
+        sparqlQueue.length === 0) {
+        return;
+    }
+    var wait = sparqlLastStart + SPARQL_MIN_INTERVAL_MS - Date.now();
+    if (wait > 0) {
+        sparqlTimer = setTimeout(function () {
+            sparqlTimer = null;
+            processSparqlQueue();
+        }, wait);
+        return;
+    }
+
+    var request = sparqlQueue.shift();
+    sparqlRunning++;
+    sparqlLastStart = Date.now();
+    var jqXHR = (request.url === undefined)
+        ? $.ajax(request.settings)
+        : $.ajax(request.url, request.settings);
+    jqXHR.done(function () {
+        request.deferred.resolveWith(this, arguments);
+    }).fail(function () {
+        request.deferred.rejectWith(this, arguments);
+    }).always(function () {
+        sparqlRunning--;
+        processSparqlQueue();
+    });
+    processSparqlQueue();
+}
+
+
 function sparqlToResponse2(endpointUrl, sparql, doneCallback) {
     var settings = {
         headers: { Accept: "application/sparql-results+json" },
         data: { query: sparql },
     };
-    return $.ajax(endpointUrl, settings).then(doneCallback);
+    return sparqlAjax(endpointUrl, settings).then(doneCallback);
 }
 
 
@@ -269,7 +330,11 @@ function sparqlToDataTablePost2(url, editURL, sparql, element, filename, options
     
     $(element).html("<div class='loader'><div></div><div></div><div></div></div>");
 
-    $.post(url, data = { query: sparql }, function (response, textStatus) {
+    sparqlAjax(url, {
+        method: 'POST',
+        data: { query: sparql },
+        dataType: 'json',
+    }).done(function (response, textStatus) {
         var simpleData = sparqlDataToSimpleData(response);
 
         var convertedData = convertDataTableData(simpleData.data, simpleData.columns);
@@ -309,7 +374,7 @@ function sparqlToDataTablePost2(url, editURL, sparql, element, filename, options
                 filename.replace("_", ": ") +
                 '</a></span></caption>'
         );
-    }, "json");
+    });
 }
 
 
@@ -404,7 +469,7 @@ function sparqlToDataTable2(url, editURL, sparql, element, filename, options = {
         );
 
         
-        $.getJSON(url, function (response) {
+        sparqlAjax(url, { dataType: 'json' }).done(function (response) {
             var simpleData = sparqlDataToSimpleData(response);
 
             var convertedData = convertDataTableData(simpleData.data, simpleData.columns);
@@ -564,10 +629,10 @@ function sparqlToIframe2(url, editURL, embedURL, sparql, element, filename) {
         });
     }, options);
 
-    // Start observing the iframe
-    observer.observe($iframe[0]);
-
-    $.ajax({
+    // The embedded page runs the same query itself, so only start
+    // observing (and thus loading) the iframe after the queued check below
+    // has finished, and not at all if the query has no results.
+    sparqlAjax({
         url: wikidata_sparql,
         headers: { Accept: "application/sparql-results+xml" },
         success: function (data) {
@@ -577,6 +642,8 @@ function sparqlToIframe2(url, editURL, embedURL, sparql, element, filename) {
                 $iframe.parent().css("display", "none");
                 $iframe.parent().after('<hr><p>This query yielded no results. You can still try to find something by ' +
                     '<a href="' + wikidata_query + '" target="_blank">modifying it</a>.</p>');
+            } else {
+                observer.observe($iframe[0]);
             }
             $iframe.parent().after(
                 '<span style="float:right; font-size:smaller">' +
@@ -588,6 +655,8 @@ function sparqlToIframe2(url, editURL, embedURL, sparql, element, filename) {
         },
         error: function (jqXHR, textStatus, errorThrown) {
             console.error(filename + " iFrame query failed. " + textStatus + " " + errorThrown)
+            // let the embedded page show the error
+            observer.observe($iframe[0]);
         },
     });
 }
@@ -768,7 +837,7 @@ function sparqlToPathWayPageViewer(sparql, filename){
         // Check for optional data values and then use them if available
         const sparqlURL = 'https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=' + 
           encodeURIComponent(sparql) + '&format=json';
-        $.getJSON(sparqlURL, function(response) {
+        sparqlAjax(sparqlURL, { dataType: 'json' }).done(function(response) {
           const simpleData = sparqlDataToSimpleData(response);
           const dataValues = simpleData.data[0];
           if ("pathwayDescription" in dataValues) {
@@ -827,7 +896,7 @@ function askQuery2(endpointUrl, panel, askQuery, callback) {
        data: { query: askQuery },
      };
 
-     $.ajax(endpointUrl, settings).then((data) => {
+     sparqlAjax(endpointUrl, settings).then((data) => {
         if (data.boolean) {
             // unhide panels
             document.getElementById(panel).classList.remove("d-none");

@@ -582,7 +582,7 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
 	 data: { query: query }
      };
      
-      $.ajax(endpointUrl, settings).then(function (data) {
+      sparqlAjax(endpointUrl, settings).then(function (data) {
         createDropdownButton("aspect-chooser", 'aspectMenuButton', currentAspect, data, "{{q}}")
 
         if (data.results.bindings.length > 1) {
@@ -599,7 +599,7 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
             data: { query: query }
           };
 
-          $.ajax(endpointUrl, settings).then(function (data) {
+          sparqlAjax(endpointUrl, settings).then(function (data) {
             var aspectLabel = " / <a href='/" + currentAspect + "/{{q}}'>{{q}}</a> / "   
             document.getElementById("aspect-chooser-label").innerHTML = aspectLabel;
 

@@ -173,7 +173,7 @@ Researcher with a published record.
                 }
             };
 
-            $.ajax(url, settings).then(function (data) {
+            sparqlAjax(url, settings).then(function (data) {
                 var results = [];
                 $.each(data.results.bindings, function (index, item) {
                     results.push({
