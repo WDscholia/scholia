@@ -78,7 +78,7 @@ def rest_entity_to_smiles(entity):
     --------
     >>> entity = wb_get_rest_entity('Q48791494')  # doctest: +SKIP
     >>> smiles = rest_entity_to_smiles(entity)  # doctest: +SKIP
-    >>> smiles == 'CC(C)[C@H]1CC[C@@]2(CO2)[C@@H]3[C@@H]1C=C(COC3=O)C(=O)O'  # doctest: +SKIP
+    >>> smiles == 'CC(C)[C@H]1CC[C@@]2(CO2)[C@@H]3[C@@H]1C=C(COC3=O)C(=O)O'  # doctest: +SKIP  # noqa: E501
     True
 
     """
@@ -248,7 +248,7 @@ def wb_get_entities(
 
     Examples
     --------
-    >>> out = wb_get_entities(["Q42", "Q1"], props="labels", languages="en")  # doctest: +SKIP
+    >>> out = wb_get_entities(["Q42", "Q1"], props="labels", languages="en")  # doctest: +SKIP  # noqa: E501
     >>> isinstance(out, dict)  # doctest: +SKIP
     True
     """
@@ -457,7 +457,7 @@ def entity_to_classes(entity):
     Examples
     --------
     >>> entities = wb_get_entities(['Q28133147'])  # doctest: +SKIP
-    >>> classes = entity_to_classes(list(entities.values())[0])  # doctest: +SKIP
+    >>> classes = entity_to_classes(list(entities.values())[0])  # doctest: +SKIP  # noqa: E501
     >>> 'Q13442814' in classes  # doctest: +SKIP
     True
 
@@ -541,7 +541,7 @@ def entity_to_full_text_url(entity):
     >>> entities = wb_get_entities(['Q28374293'])  # doctest: +SKIP
     >>> url = entity_to_full_text_url(entities['Q28374293'])  # doctest: +SKIP
     >>> url == ('http://papers.nips.cc/paper/'
-    ...         '5872-efficient-and-robust-automated-machine-learning.pdf')  # doctest: +SKIP
+    ...         '5872-efficient-and-robust-automated-machine-learning.pdf')  # doctest: +SKIP  # noqa: E501
     True
 
     """
@@ -568,7 +568,7 @@ def entity_to_journal_title(entity):
     Examples
     --------
     >>> entities = wb_get_entities(['Q24239902'])  # doctest: +SKIP
-    >>> journal = entity_to_journal_title(entities['Q24239902'])  # doctest: +SKIP
+    >>> journal = entity_to_journal_title(entities['Q24239902'])  # doctest: +SKIP  # noqa: E501
     >>> journal == 'Nature'  # doctest: +SKIP
     True
 
