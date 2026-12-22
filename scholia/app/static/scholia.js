@@ -232,6 +232,61 @@ var sparqlNotBefore = 0;
 var sparqlLast429 = 0;
 
 
+// Interaction gate: SPARQL queries wait until the visitor interacts with the
+// page, so crawlers that do not interact send none. Scrolling and events
+// made by scripts do not count. Set to false to turn this off.
+const SPARQL_WAIT_FOR_INTERACTION = true;
+const SPARQL_INTERACTION_EVENTS = [
+    'pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'];
+
+var sparqlInteracted = !SPARQL_WAIT_FOR_INTERACTION;
+var sparqlNotice = null;
+
+
+function onSparqlInteraction(event) {
+    // Open the gate on the first real interaction.
+    if (sparqlInteracted || !event.isTrusted) return;
+    sparqlInteracted = true;
+    SPARQL_INTERACTION_EVENTS.forEach(function (type) {
+        window.removeEventListener(type, onSparqlInteraction, true);
+    });
+    if (sparqlNotice !== null) {
+        sparqlNotice.remove();
+        sparqlNotice = null;
+    }
+    processSparqlQueue();
+}
+
+
+if (!sparqlInteracted) {
+    SPARQL_INTERACTION_EVENTS.forEach(function (type) {
+        window.addEventListener(type, onSparqlInteraction,
+                                { capture: true, passive: true });
+    });
+}
+
+
+function showSparqlInteractionNotice() {
+    // Show the "Load data" notice, once.
+    if (sparqlNotice !== null) return;
+    if (!document.body) {
+        document.addEventListener('DOMContentLoaded', showSparqlInteractionNotice);
+        return;
+    }
+    sparqlNotice = document.createElement('div');
+    sparqlNotice.className = 'alert alert-info sparql-interaction-notice';
+    sparqlNotice.setAttribute('role', 'status');
+    sparqlNotice.textContent = 'Scholia loads its data once you interact with the page. ';
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-primary btn-sm';
+    button.textContent = 'Load data';
+    button.addEventListener('click', onSparqlInteraction);
+    sparqlNotice.append(button);
+    document.body.append(sparqlNotice);
+}
+
+
 function sparqlAjax(url, settings) {
     // Queue a SPARQL request. Takes the same arguments as $.ajax(url,
     // settings) or $.ajax(settings) and returns a promise that supports
@@ -251,6 +306,10 @@ function processSparqlQueue() {
     // Start the next queued SPARQL request if the limits allow it.
     if (sparqlTimer !== null || sparqlRunning >= SPARQL_MAX_CONCURRENT ||
         sparqlQueue.length === 0) {
+        return;
+    }
+    if (!sparqlInteracted) {
+        showSparqlInteractionNotice();
         return;
     }
     var wait = Math.max(sparqlLastStart + SPARQL_MIN_INTERVAL_MS,

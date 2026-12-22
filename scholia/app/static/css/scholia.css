@@ -308,3 +308,20 @@ table.dataTable {
 table[id$="-table"]:not(:has(thead, tbody)) {
     height: var(--empty-table-height);
 }
+
+/* "Load data" notice of the interaction gate in scholia.js. */
+.sparql-interaction-notice {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    z-index: 1050;
+    margin: 0;
+    box-shadow: 0 2px 8px var(--outline);
+}
+
+.sparql-interaction-notice .btn {
+    margin-left: 0.5rem;
+}
