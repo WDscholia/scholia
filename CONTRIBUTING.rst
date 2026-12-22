@@ -49,7 +49,15 @@ Getting started - set up a local Scholia server for testing purposes
        $ python -m scholia.query twitter-to-q fnielsen
        Q20980928
 
-4. Run Scholia locally as a web application
+4. Build the aspect cache once. For all aspects this takes a few minutes;
+   ``--aspects=chemical,chemical_class``, for example, takes seconds. See
+   ``docs/deployment.rst`` for details:
+
+   .. code:: shell
+
+       python -m scholia refresh-aspect-cache
+
+5. Run Scholia locally as a web application
 
    .. code:: shell
 

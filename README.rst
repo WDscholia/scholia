@@ -65,6 +65,13 @@ Run locally after installing with ``pip``:
 
     $ scholia run
 
+On a first install, build the aspect cache once before that. It takes a
+few minutes; see `docs/deployment.rst`_:
+
+.. code-block:: sh
+
+    $ scholia refresh-aspect-cache
+
 Script
 ------
 

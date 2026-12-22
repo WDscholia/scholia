@@ -222,3 +222,22 @@ status scholia-aspect-cache.service`` shows whether the last one failed.
 
 To build the cache for some aspects only, add ``--aspects=...`` to the
 command, see `Some aspects only`_.
+
+First install and development
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+On a new installation, and for development, build the cache once by hand,
+in the directory you start Scholia from:
+
+.. code-block:: sh
+
+    $ scholia refresh-aspect-cache
+    $ scholia run
+
+The same works with ``python -m scholia refresh-aspect-cache`` from a
+checkout, also in Gitpod. For all aspects this takes a few minutes. When
+working on some aspects only, ``--aspects=...`` is much faster, see `Some
+aspects only`_. The file ``aspect-cache.bin`` is ignored by git.
+
+A development copy needs no regular refresh: run the command again when
+the cache should follow newer Wikidata data.
