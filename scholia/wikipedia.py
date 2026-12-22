@@ -4,11 +4,11 @@ Usage:
   scholia.wikipedia q-to-bibliography-templates <q> [options]
 
 Options:
-  --debug             Debug messages.
-  -h --help           Help message
-  --oe=encoding       Output encoding [default: utf-8]
-  -o --output=<file>  Output filename, default output to stdout
-  --verbose           Verbose messages.
+  --debug              Debug messages.
+  -h, --help           Help message
+  --oe=encoding        Output encoding [default: utf-8]
+  -o, --output=<file>  Output filename, default output to stdout
+  --verbose            Verbose messages.
 
 Examples
 --------
