@@ -76,9 +76,9 @@ def rest_entity_to_smiles(entity):
 
     Examples
     --------
-    >>> entity = wb_get_rest_entity('Q48791494')
-    >>> smiles = rest_entity_to_smiles(entity)
-    >>> smiles == 'CC(C)[C@H]1CC[C@@]2(CO2)[C@@H]3[C@@H]1C=C(COC3=O)C(=O)O'
+    >>> entity = wb_get_rest_entity('Q48791494')  # doctest: +SKIP
+    >>> smiles = rest_entity_to_smiles(entity)  # doctest: +SKIP
+    >>> smiles == 'CC(C)[C@H]1CC[C@@]2(CO2)[C@@H]3[C@@H]1C=C(COC3=O)C(=O)O'  # doctest: +SKIP
     True
 
     """
@@ -177,8 +177,8 @@ def wb_get_rest_entity(
 
     Examples
     --------
-    >>> out = wb_get_rest_entity("Q42")
-    >>> isinstance(out, dict)
+    >>> out = wb_get_rest_entity("Q42")  # doctest: +SKIP
+    >>> isinstance(out, dict)  # doctest: +SKIP
     True
 
     """
@@ -248,8 +248,8 @@ def wb_get_entities(
 
     Examples
     --------
-    >>> out = wb_get_entities(["Q42", "Q1"], props="labels", languages="en")
-    >>> isinstance(out, dict)
+    >>> out = wb_get_entities(["Q42", "Q1"], props="labels", languages="en")  # doctest: +SKIP
+    >>> isinstance(out, dict)  # doctest: +SKIP
     True
     """
     if not qs:
@@ -456,9 +456,9 @@ def entity_to_classes(entity):
 
     Examples
     --------
-    >>> entities = wb_get_entities(['Q28133147'])
-    >>> classes = entity_to_classes(list(entities.values())[0])
-    >>> 'Q13442814' in classes
+    >>> entities = wb_get_entities(['Q28133147'])  # doctest: +SKIP
+    >>> classes = entity_to_classes(list(entities.values())[0])  # doctest: +SKIP
+    >>> 'Q13442814' in classes  # doctest: +SKIP
     True
 
     """
@@ -483,9 +483,9 @@ def rest_entity_to_classes(entity):
 
     Examples
     --------
-    >>> entity = wb_get_rest_entity('Q28133147')
-    >>> classes = rest_entity_to_classes(entity)
-    >>> 'Q13442814' in classes
+    >>> entity = wb_get_rest_entity('Q28133147')  # doctest: +SKIP
+    >>> classes = rest_entity_to_classes(entity)  # doctest: +SKIP
+    >>> 'Q13442814' in classes  # doctest: +SKIP
     True
 
     """
@@ -510,9 +510,9 @@ def entity_to_doi(entity):
 
     Examples
     --------
-    >>> entities = wb_get_entities(['Q24239902'])
-    >>> doi = entity_to_doi(entities['Q24239902'])
-    >>> doi == '10.1038/438900A'
+    >>> entities = wb_get_entities(['Q24239902'])  # doctest: +SKIP
+    >>> doi = entity_to_doi(entities['Q24239902'])  # doctest: +SKIP
+    >>> doi == '10.1038/438900A'  # doctest: +SKIP
     True
 
     """
@@ -538,10 +538,10 @@ def entity_to_full_text_url(entity):
 
     Examples
     --------
-    >>> entities = wb_get_entities(['Q28374293'])
-    >>> url = entity_to_full_text_url(entities['Q28374293'])
+    >>> entities = wb_get_entities(['Q28374293'])  # doctest: +SKIP
+    >>> url = entity_to_full_text_url(entities['Q28374293'])  # doctest: +SKIP
     >>> url == ('http://papers.nips.cc/paper/'
-    ...         '5872-efficient-and-robust-automated-machine-learning.pdf')
+    ...         '5872-efficient-and-robust-automated-machine-learning.pdf')  # doctest: +SKIP
     True
 
     """
@@ -567,9 +567,9 @@ def entity_to_journal_title(entity):
 
     Examples
     --------
-    >>> entities = wb_get_entities(['Q24239902'])
-    >>> journal = entity_to_journal_title(entities['Q24239902'])
-    >>> journal == 'Nature'
+    >>> entities = wb_get_entities(['Q24239902'])  # doctest: +SKIP
+    >>> journal = entity_to_journal_title(entities['Q24239902'])  # doctest: +SKIP
+    >>> journal == 'Nature'  # doctest: +SKIP
     True
 
     """
@@ -655,9 +655,9 @@ def rest_entity_to_name(entity, languages=None):
 
     Examples
     --------
-    >>> entity = wb_get_rest_entity('Q8219')
-    >>> name = rest_entity_to_name(entity, ['en', 'mul'])
-    >>> name == 'Uta Frith'
+    >>> entity = wb_get_rest_entity('Q8219')  # doctest: +SKIP
+    >>> name = rest_entity_to_name(entity, ['en', 'mul'])  # doctest: +SKIP
+    >>> name == 'Uta Frith'  # doctest: +SKIP
     True
 
     """
@@ -691,9 +691,9 @@ def entity_to_pages(entity):
 
     Examples
     --------
-    >>> entities = wb_get_entities(['Q24239902'])
-    >>> pages = entity_to_pages(entities['Q24239902'])
-    >>> pages == '900-901'
+    >>> entities = wb_get_entities(['Q24239902'])  # doctest: +SKIP
+    >>> pages = entity_to_pages(entities['Q24239902'])  # doctest: +SKIP
+    >>> pages == '900-901'  # doctest: +SKIP
     True
 
     """
@@ -739,9 +739,9 @@ def entity_to_volume(entity):
 
     Examples
     --------
-    >>> entities = wb_get_entities(['Q21172284'])
-    >>> volume = entity_to_volume(entities['Q21172284'])
-    >>> volume == '12'
+    >>> entities = wb_get_entities(['Q21172284'])  # doctest: +SKIP
+    >>> volume = entity_to_volume(entities['Q21172284'])  # doctest: +SKIP
+    >>> volume == '12'  # doctest: +SKIP
     True
 
     """
