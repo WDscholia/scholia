@@ -327,6 +327,19 @@ def wb_get_author_latest_works(q):
     rss : str
         Feed in XML.
 
+    Raises
+    ------
+    TooManyRequests
+        If Wikidata returns HTTP 429 (rate limited).
+    BadGateway
+        If Wikidata returns HTTP 502.
+    ServiceUnavailable
+        If Wikidata returns HTTP 503.
+    GatewayTimeout
+        If Wikidata returns HTTP 504.
+    InternalServerError
+        If Wikidata returns any other non-200 status.
+
     Notes
     -----
     The Wikidata Query Service may have problems for dates before 0.
@@ -392,6 +405,19 @@ def wb_get_venue_latest_works(q):
     rss : str
         RSS-formatted feed with latest work from venue.
 
+    Raises
+    ------
+    TooManyRequests
+        If Wikidata returns HTTP 429 (rate limited).
+    BadGateway
+        If Wikidata returns HTTP 502.
+    ServiceUnavailable
+        If Wikidata returns HTTP 503.
+    GatewayTimeout
+        If Wikidata returns HTTP 504.
+    InternalServerError
+        If Wikidata returns any other non-200 status.
+
     """
     if not q:
         return ''
@@ -448,6 +474,19 @@ def wb_get_topic_latest_works(q):
     rss : str
         RSS-formatted feed with latest work on topic.
 
+    Raises
+    ------
+    TooManyRequests
+        If Wikidata returns HTTP 429 (rate limited).
+    BadGateway
+        If Wikidata returns HTTP 502.
+    ServiceUnavailable
+        If Wikidata returns HTTP 503.
+    GatewayTimeout
+        If Wikidata returns HTTP 504.
+    InternalServerError
+        If Wikidata returns any other non-200 status.
+
     """
     if not q:
         return ''
@@ -502,6 +541,19 @@ def wb_get_organization_latest_works(q):
     -------
     rss : str
         RSS-formatted feed with latest work from an organization.
+
+    Raises
+    ------
+    TooManyRequests
+        If Wikidata returns HTTP 429 (rate limited).
+    BadGateway
+        If Wikidata returns HTTP 502.
+    ServiceUnavailable
+        If Wikidata returns HTTP 503.
+    GatewayTimeout
+        If Wikidata returns HTTP 504.
+    InternalServerError
+        If Wikidata returns any other non-200 status.
 
     """
     if not q:
@@ -559,6 +611,19 @@ def wb_get_sponsor_latest_works(q):
     -------
     rss : str
         RSS-formatted feed with latest work from a sponsor.
+
+    Raises
+    ------
+    TooManyRequests
+        If Wikidata returns HTTP 429 (rate limited).
+    BadGateway
+        If Wikidata returns HTTP 502.
+    ServiceUnavailable
+        If Wikidata returns HTTP 503.
+    GatewayTimeout
+        If Wikidata returns HTTP 504.
+    InternalServerError
+        If Wikidata returns any other non-200 status.
 
     """
     if not q:
