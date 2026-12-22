@@ -47,6 +47,10 @@ from re import sub
 
 from six import u
 
+from werkzeug.exceptions import (BadGateway, GatewayTimeout,
+                                 InternalServerError, ServiceUnavailable,
+                                 TooManyRequests)
+
 from .config import config
 
 from .query import HEADERS, http_session
@@ -355,12 +359,19 @@ def wb_get_author_latest_works(q):
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
 
-    if response.ok:
-        data = response.json()
-        rss_body += entities_to_works_rss(data['results']['bindings'])
-    else:
-        # If there are dates before BC then the SPARQL will fails
-        pass
+    if response.status_code == 429:
+        raise TooManyRequests()
+    elif response.status_code == 502:
+        raise BadGateway()
+    elif response.status_code == 503:
+        raise ServiceUnavailable()
+    elif response.status_code == 504:
+        raise GatewayTimeout()
+    elif response.status_code != 200:
+        raise InternalServerError()
+
+    data = response.json()
+    rss_body += entities_to_works_rss(data['results']['bindings'])
 
     rss_body += '  </channel>\n'
     rss_body += '</rss>'
@@ -403,8 +414,19 @@ def wb_get_venue_latest_works(q):
     url = SPARQL_ENDPOINT
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
 
+    if response.status_code == 429:
+        raise TooManyRequests()
+    elif response.status_code == 502:
+        raise BadGateway()
+    elif response.status_code == 503:
+        raise ServiceUnavailable()
+    elif response.status_code == 504:
+        raise GatewayTimeout()
+    elif response.status_code != 200:
+        raise InternalServerError()
+
+    data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
 
     rss_body += '  </channel>\n'
@@ -447,8 +469,19 @@ def wb_get_topic_latest_works(q):
     url = SPARQL_ENDPOINT
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
 
+    if response.status_code == 429:
+        raise TooManyRequests()
+    elif response.status_code == 502:
+        raise BadGateway()
+    elif response.status_code == 503:
+        raise ServiceUnavailable()
+    elif response.status_code == 504:
+        raise GatewayTimeout()
+    elif response.status_code != 200:
+        raise InternalServerError()
+
+    data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
 
     rss_body += '</channel>\n'
@@ -493,8 +526,19 @@ def wb_get_organization_latest_works(q):
     url = SPARQL_ENDPOINT
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
 
+    if response.status_code == 429:
+        raise TooManyRequests()
+    elif response.status_code == 502:
+        raise BadGateway()
+    elif response.status_code == 503:
+        raise ServiceUnavailable()
+    elif response.status_code == 504:
+        raise GatewayTimeout()
+    elif response.status_code != 200:
+        raise InternalServerError()
+
+    data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
 
     rss_body += '  </channel>\n'
@@ -539,8 +583,19 @@ def wb_get_sponsor_latest_works(q):
     url = SPARQL_ENDPOINT
     params = {'query': query, 'format': 'json'}
     response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
 
+    if response.status_code == 429:
+        raise TooManyRequests()
+    elif response.status_code == 502:
+        raise BadGateway()
+    elif response.status_code == 503:
+        raise ServiceUnavailable()
+    elif response.status_code == 504:
+        raise GatewayTimeout()
+    elif response.status_code != 200:
+        raise InternalServerError()
+
+    data = response.json()
     rss_body += entities_to_works_rss(data['results']['bindings'])
 
     rss_body += '  </channel>\n'
