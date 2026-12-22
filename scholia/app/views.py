@@ -1,6 +1,7 @@
 """Views for app."""
 
 import datetime
+import os
 import re
 
 from flask import (Blueprint, current_app, jsonify, redirect,
@@ -3341,7 +3342,9 @@ def show_llms_txt():
         Plain text with llms.txt content directing LLM agents to use
         SPARQL queries against Wikidata instead of scraping HTML pages.
     """
-    return send_from_directory('static', 'llms.txt', mimetype='text/plain')
+    filepath = os.path.join(current_app.static_folder, 'llms.txt')
+    with open(filepath) as f:
+        return Response(f.read(), mimetype='text/plain')
 
 
 @main.route('/sponsor/' + q_pattern)
