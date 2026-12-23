@@ -1,8 +1,181 @@
 Running Scholia
 ===============
 
-This page describes what a Scholia instance needs besides the web
-application itself.
+This page describes how to run the Scholia web application, and what a
+Scholia instance needs besides the web application itself.
+
+Web application
+---------------
+
+scholia.ini
+~~~~~~~~~~~
+
+Scholia is configured with a file ``scholia.ini``. It reads the first one
+it finds of:
+
+1. ``scholia.ini`` in the working directory;
+2. ``~/etc/scholia.ini``;
+3. ``~/scholia.ini``.
+
+The file only needs the settings that differ from the defaults in
+``scholia/config.py``. For example, for an instance on Toolforge that
+shows only the chemistry aspects:
+
+.. code-block:: ini
+
+    [query-server]
+    sparql_endpoint = https://qlever.dev/api/wikidata
+    sparql_editurl = https://wikidata-query-gui.scholia.wiki/#
+    sparql_embedurl = https://wikidata-query-gui.scholia.wiki/embed.html#
+    sparql_endpoint_name = WDQS
+
+    [requests]
+    user_agent = Scholia Chemistry (https://scholia-chemistry.toolforge.org/)
+
+    [aspects]
+    #enabled = all
+    enabled = chemical, chemical-class
+
+    [aspect-cache]
+    path = /data/project/scholia-chemistry/aspect-cache.bin
+
+The sections are:
+
+``[query-server]``
+    The SPARQL endpoint the pages query, the query editor and embed URLs
+    for the links under each query, and the name of the endpoint shown
+    with those links.
+
+``[requests]``
+    The User-Agent of Scholia's own requests to Wikidata and other
+    services. Give each instance its own, with a URL, so that services
+    can tell instances apart.
+
+``[aspects]``
+    The aspects the instance shows, or ``all``.
+
+``[aspect-cache]``
+    The cache file, see `Aspect cache`_. On Toolforge use an absolute
+    path, so that the web service and the cache job use the same file.
+
+Toolforge
+~~~~~~~~~
+
+On `Toolforge <https://toolforge.org/>`_, Scholia runs as a web service
+job of the `jobs framework
+<https://wikitech.wikimedia.org/wiki/Help:Toolforge/Running_jobs>`_, with
+the prebuilt ``python3.13`` image. Toolforge does not appear to accept
+arbitrary Docker Hub images; this image matches the Python version of
+Scholia's own ``Dockerfile``. These steps have not been tested on
+Toolforge itself yet.
+
+1. Log in and become the tool:
+
+   .. code-block:: sh
+
+       $ ssh login.toolforge.org
+       $ become <tool>
+
+2. Set up the code (first time only). The image contains only Python, so
+   the code and its dependencies must be in the tool's home directory.
+   These commands assume ``~/www/python/src`` does not exist yet:
+
+   .. code-block:: sh
+
+       $ mkdir -p ~/www/python
+       $ git clone https://github.com/WDscholia/scholia ~/www/python/src
+       $ cat > ~/www/python/src/app.py <<'EOF'
+       from scholia.app import create_app
+
+       app = create_app(text_to_topic_q_text_enabled=False)
+       EOF
+
+   uWSGI serves the ``app`` object of this ``app.py``. It turns off
+   text-to-topics, see `Text-to-topics`_.
+
+3. Create the virtual environment. Build it inside the webservice shell,
+   not on the bastion: it must match the Python version of the image, so
+   rebuild it when moving up from an older Python:
+
+   .. code-block:: sh
+
+       $ toolforge webservice python3.13 shell
+
+   Inside that shell:
+
+   .. code-block:: sh
+
+       $ python3 -m venv ~/www/python/venv
+       $ source ~/www/python/venv/bin/activate
+       $ pip install --upgrade pip wheel
+       $ pip install -r ~/www/python/src/requirements.txt
+       $ exit
+
+   Skip steps 2 and 3 if the tool already runs Scholia on Python 3.13.
+
+4. Put the configuration, see `scholia.ini`_, in the tool's home
+   directory, as ``/data/project/<tool>/scholia.ini``, and not in
+   ``www/python/src``. The home directory does not depend on the working
+   directory of the web service, the file stays out of the git checkout,
+   and the aspect cache job finds the same file.
+
+5. Start the web service. On a live tool, stopping the old web service
+   takes the site down until the new job runs:
+
+   .. code-block:: sh
+
+       $ toolforge webservice stop    # only if the old web service still runs
+       $ toolforge jobs run --webservice --image python3.13 --mem 2Gi
+
+   ``--command``, ``--port`` and ``--publish`` are not needed: the port
+   comes from the image's defaults, and web service jobs are always
+   public. The site is then at ``https://<tool>.toolforge.org/``.
+
+6. Manage it. The job should be named ``webservice``; ``toolforge jobs
+   list`` confirms this:
+
+   .. code-block:: sh
+
+       $ toolforge jobs list
+       $ toolforge jobs show webservice    # image, memory and status
+       $ toolforge jobs logs webservice -f
+
+   To update Scholia:
+
+   .. code-block:: sh
+
+       $ git -C ~/www/python/src pull
+       $ toolforge jobs restart webservice
+
+   If ``requirements.txt`` changed, first repeat the ``pip install -r``
+   line of step 3, inside the webservice shell with the virtual
+   environment activated.
+
+Text-to-topics
+^^^^^^^^^^^^^^
+
+The ``app.py`` above turns this feature off. When it is on (Scholia's
+default), every start downloads a large topic list from QLever, unless
+``~/.scholia/text_to_topic_q_text.json`` exists. If that download fails,
+the application can crash at start-up. To use the feature, change the last
+line of ``app.py`` to:
+
+.. code-block:: python
+
+    app = create_app()
+
+Memory
+^^^^^^
+
+With text-to-topics off, Scholia used about 47 MB in one process, in a
+local test on Python 3.13 with Flask's test client, not on Toolforge.
+``2Gi`` therefore looks generous. Memory use with text-to-topics on was
+not measured, so keep ``2Gi`` for that.
+
+More on Toolforge:
+`Running jobs <https://wikitech.wikimedia.org/wiki/Help:Toolforge/Running_jobs>`__,
+`Web <https://wikitech.wikimedia.org/wiki/Help:Toolforge/Web>`__ and
+`Python web services <https://wikitech.wikimedia.org/wiki/Help:Toolforge/Web/Python>`__.
 
 Aspect cache
 ------------
@@ -95,12 +268,15 @@ On `Toolforge <https://toolforge.org/>`_, the refresh runs as a scheduled
 job of the `jobs framework
 <https://wikitech.wikimedia.org/wiki/Help:Toolforge/Running_jobs>`_. The
 commands below are run as the tool (``become <tool>``) on the bastion. They
-assume the Scholia source is in ``$HOME/www/python/src``, as for a Python
-web service.
+assume the Scholia source is in ``$HOME/www/python/src`` and its virtual
+environment in ``$HOME/www/python/venv``, as for a Python web service. The
+job uses that same source and virtual environment, so updating them for
+the web service also updates the job. This needs the job to run with the
+same image as the web service; ``toolforge jobs show webservice`` shows
+that image.
 
 1. Set the path of the cache in the tool's ``scholia.ini``, as an absolute
-   path, so the job and the web service use the same file. Jobs start in
-   the tool's home directory, which is shared with the web service:
+   path, so the job and the web service use the same file:
 
    .. code-block:: ini
 
@@ -108,34 +284,22 @@ web service.
        path = /data/project/<tool>/aspect-cache.bin
 
    Scholia reads the first ``scholia.ini`` it finds in the working
-   directory, ``~/etc/`` and ``~/``. A job starts in the home directory, so
-   it does not see a ``scholia.ini`` in ``www/python/src``: keep the file in
-   ``~/etc/`` or ``~/`` instead.
+   directory, ``~/etc/`` and ``~/``. The job below runs in
+   ``www/python/src``, so keep a single ``scholia.ini`` in one of these
+   places.
 
-2. Create a virtual environment for jobs, with Scholia installed. It must
-   be created in a job with the same image as the scheduled job:
-
-   .. code-block:: sh
-
-       $ toolforge jobs run bootstrap-venv --image python3.13 --wait \
-           --command "python3 -m venv pyvenv && pyvenv/bin/pip install -e www/python/src"
-
-   Because of ``-e``, the job uses the source in ``www/python/src``, so
-   updating that source also updates the job. Run this again when
-   ``requirements.txt`` changes.
-
-3. Schedule the refresh once a day:
+2. Schedule the refresh once a day:
 
    .. code-block:: sh
 
        $ toolforge jobs run aspect-cache --image python3.13 \
            --schedule "@daily" --timeout 3600 --emails onfailure \
-           --command "pyvenv/bin/scholia refresh-aspect-cache"
+           --command "cd www/python/src && ../venv/bin/python -m scholia refresh-aspect-cache"
 
    Toolforge picks the time of day of ``@daily`` itself. The default
    memory of a job, 512 MiB, is enough.
 
-4. Build the cache right away instead of waiting for the schedule, and
+3. Build the cache right away instead of waiting for the schedule, and
    check the result:
 
    .. code-block:: sh
@@ -145,10 +309,12 @@ web service.
        $ tail aspect-cache.err
 
    The progress is logged to ``aspect-cache.err`` in the tool's home
-   directory; the file grows with each run.
+   directory; the file grows with each run. Warnings of the web service
+   about the cache, for example a missing file, are in its log:
+   ``toolforge jobs logs webservice``.
 
 An instance that shows only some aspects adds ``--aspects=...`` to the
-command of step 3, see `Some aspects only`_.
+command of step 2, see `Some aspects only`_.
 
 Docker
 ~~~~~~
