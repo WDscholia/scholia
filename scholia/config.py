@@ -29,7 +29,7 @@ stats_url = https://qlever.dev/api/wikidata?cmd=stats
 
 [requests]
 # Wikimedia's rate limits are stricter without a full URL or an email address
-user_agent = Scholia/0.3 (https://github.com/ad-freiburg/scholia; https://qlever.scholia.wiki)
+user_agent = Scholia/0.3 (https://scholia.toolforge.org/)
 
 [aspect-cache]
 # Aspect of each Wikidata item, built by `scholia refresh-aspect-cache`.
