@@ -347,7 +347,7 @@ def lookup_bindings(query):
 
 
 def search_identifier(property, identifier):
-    """Find the Wikidata items with an identifier, without SPARQL.
+    """Find the Wikidata items with an identifier.
 
     Uses the `haswbstatement` keyword of the Wikidata search, through the
     REST API.
@@ -381,9 +381,12 @@ def search_identifier(property, identifier):
 
     """
     # In a search, '|' separates alternatives and a '*' at the end matches
-    # any value that starts with the text before it.
+    # any value that starts with the text before it. Use SPARQL for these.
     if '|' in identifier or identifier.endswith('*'):
-        return []
+        bindings = lookup_bindings(
+            SPARQL_PREFIXES + f'SELECT ?item {{ ?item wdt:{property} '
+            f'"{escape_string(identifier)}" }}')
+        return [item['item']['value'][31:] for item in bindings]
     search = f'haswbstatement:"{property}={escape_string(identifier)}"'
     try:
         for attempt in range(2):
@@ -562,8 +565,9 @@ def count_scientific_articles():
 def doi_to_qs(doi):
     """Convert DOI to Wikidata ID.
 
-    The Wikidata search is used to resolve the DOI. If an error happens an
-    empty list is returned.
+    The Wikidata search is used to resolve the DOI. An empty list means that
+    there is no item with the DOI, so a new one can be created. An error is
+    therefore not reported as an empty list.
 
     If the DOI is given as a URL or with a "doi:" prefix,
     that is removed first.
@@ -580,6 +584,11 @@ def doi_to_qs(doi):
     -------
     qs : list of str
         List of strings with Wikidata IDs.
+
+    Raises
+    ------
+    QueryServiceError
+        If the search does not work, e.g. because of a rate limit.
 
     Examples
     --------
@@ -602,7 +611,7 @@ def doi_to_qs(doi):
 
     """
     doi = re.sub(r'(?i)^(https?://(www\.|dx\.)?doi\.org/?|doi:)', '', doi)
-    return identifier_to_qs('P356', doi.upper())
+    return search_identifier('P356', doi.upper())
 
 
 def doi_prefix_to_qs(doi):

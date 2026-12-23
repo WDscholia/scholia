@@ -47,7 +47,7 @@ from .api import (
     entity_to_journal_title, entity_to_month,
     entity_to_pages, entity_to_title, entity_to_volume, entity_to_year,
     wb_get_entities)
-from .query import doi_to_qs
+from .query import QueryServiceError, doi_to_qs
 
 
 STRING_TO_TEX = {
@@ -388,7 +388,12 @@ def main():
         keys = qs[:]
         dois = list(set(extract_dois_from_aux_string(string)))
         for doi in dois:
-            qs_doi = doi_to_qs(doi)
+            try:
+                qs_doi = doi_to_qs(doi)
+            except QueryServiceError as error:
+                print('Could not look up {doi}: {error}'.format(
+                    doi=doi, error=error))
+                continue
             if len(qs_doi) == 0:
                 print('Could not find Wikidata item for {doi}'.format(doi=doi))
                 continue
