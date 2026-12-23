@@ -4,7 +4,7 @@ import datetime
 import os
 import re
 
-from flask import (Blueprint, current_app, jsonify, redirect,
+from flask import (Blueprint, current_app, g, jsonify, redirect,
                    render_template as render_template_base,
                    request, Response, url_for)
 from jinja2 import TemplateNotFound
@@ -3541,6 +3541,33 @@ def aspect_panels(aspect):
             'ask': ask,
         })
     return panels
+
+
+@main.app_template_global()
+def api_panels(aspect):
+    """Return the SPARQL panels of an aspect page, for use in templates.
+
+    Lets the aspect pages link to the API, for clients that do not run
+    JavaScript. The result is kept for the rest of the request.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect, e.g. 'work' or 'chemical-class'.
+
+    Returns
+    -------
+    panels : list of dict
+        See `aspect_panels`; empty if the aspect has no page template.
+
+    """
+    cache = g.setdefault('api_panels', {})
+    if aspect not in cache:
+        try:
+            cache[aspect] = aspect_panels(aspect)
+        except TemplateNotFound:
+            cache[aspect] = []
+    return cache[aspect]
 
 
 @main.route('/api/sparql/<regex("[a-z][a-z0-9-]*"):aspect>')

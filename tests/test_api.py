@@ -113,3 +113,21 @@ def test_api_sparql_tool_comment(client):
     query = response.get_data(as_text=True)
     assert query.startswith('# tool: scholia-api\n')
     assert 'wd:Q2270' in query or 'entity/Q2270' in query
+
+
+def test_page_links_to_api(client):
+    """An aspect page links its panel queries, for clients without JS."""
+    html = client.get('/chemical/Q2270').get_data(as_text=True)
+    assert ('<link rel="alternate" type="application/json" '
+            'title="SPARQL panels of this page" '
+            'href="/api/sparql/chemical">') in html
+    assert 'href="/api/sparql/chemical/Q2270/identifiers"' in html
+    assert '<noscript>' in html
+    assert ('<li><a href="/api/sparql/chemical/Q2270/identifiers">'
+            'Identifiers</a></li>') in html
+
+
+def test_page_without_panels_has_no_api_links(client):
+    """A page without SPARQL panels does not link to the API."""
+    html = client.get('/about').get_data(as_text=True)
+    assert '/api/sparql/' not in html

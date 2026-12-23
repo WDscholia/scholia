@@ -116,6 +116,16 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
 
 <link rel="canonical" href="{{ 'https://scholia.toolforge.org' + request.path }}">
 
+{#- For clients without JavaScript, e.g. LLM agents: the queries of this page #}
+{%- if aspect is defined and api_panels(aspect) %}
+<link rel="alternate" type="application/json" title="SPARQL panels of this page" href="{{ url_for('app.api_sparql_panels', aspect=aspect) }}">
+{%- if q is defined %}
+{%- for panel in api_panels(aspect) if panel.variables == ['q'] %}
+<link rel="alternate" type="application/sparql-query" title="{{ panel.heading or panel.title or panel.panel }}" href="{{ url_for('app.api_sparql', aspect=aspect, qid=q, panel=panel.panel) }}">
+{%- endfor %}
+{%- endif %}
+{%- endif %}
+
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='jquery.dataTables.min.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/scholia.css') }}">
@@ -1050,6 +1060,22 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
     <!-- div class="alert alert-warning" role="alert">
       As of April 2025, Scholia is affected by <a href="https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_graph_split">the graph split of the Wikidata Query Service</a>. Scholia will not necessarily show updates or all data from Wikidata. We will work on updating Scholia in April.
     </div -->
+
+    {%- if aspect is defined and api_panels(aspect) %}
+    <noscript>
+      <p>The data on this page is loaded with JavaScript, from SPARQL queries.
+      Software agents: see <a href="{{ url_for('app.show_llms_txt') }}">llms.txt</a>.
+      The panels of this page and their queries are listed at
+      <a href="{{ url_for('app.api_sparql_panels', aspect=aspect) }}">{{ url_for('app.api_sparql_panels', aspect=aspect) }}</a>{% if q is defined %}, and the queries for {{ q }} are:{% else %}.{% endif %}</p>
+      {%- if q is defined %}
+      <ul>
+        {%- for panel in api_panels(aspect) if panel.variables == ['q'] %}
+        <li><a href="{{ url_for('app.api_sparql', aspect=aspect, qid=q, panel=panel.panel) }}">{{ panel.heading or panel.title or panel.panel }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </noscript>
+    {%- endif %}
 
     {% block page_content %}{% endblock %}
   </div>
