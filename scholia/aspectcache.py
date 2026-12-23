@@ -272,8 +272,14 @@ def paged_items(session, endpoint, classes, page_size):
     in between. An update between two pages can make an item be missed;
     the next refresh corrects that.
 
+    Paging stops at the first page without rows, not at the first page
+    with fewer rows than `page_size`: an endpoint may return a page short
+    of a few rows that is not the last one. Such a page is logged as a
+    warning when the next page turns out to have rows.
+
     """
     offset = 0
+    short = None
     while True:
         start = time.monotonic()
         rows = 0
@@ -283,8 +289,12 @@ def paged_items(session, endpoint, classes, page_size):
             yield number
         logger.info('%s: %d rows from offset %d in %.1f s',
                     endpoint, rows, offset, time.monotonic() - start)
-        if rows < page_size:
+        if rows == 0:
             return
+        if short is not None:
+            logger.warning('%s: page from offset %d had only %d of %d rows',
+                           endpoint, short[0], short[1], page_size)
+        short = (offset, rows) if rows < page_size else None
         offset += page_size
 
 

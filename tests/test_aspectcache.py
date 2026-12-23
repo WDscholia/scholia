@@ -66,10 +66,10 @@ def test_build_and_read(tmp_path, fake_endpoints):
     # The file ends at the last item.
     assert (tmp_path / 'cache.bin').stat().st_size == HEADER_SIZE + 23
 
-    # Five chemicals with page size 2 take three pages.
+    # Five chemicals with page size 2 take three pages, and an empty one.
     chemical_queries = [query for endpoint, query in fake_endpoints
                         if 'wd:Q11173' in query]
-    assert len(chemical_queries) == 3
+    assert len(chemical_queries) == 4
 
 
 def test_build_some_aspects(tmp_path, fake_endpoints):
@@ -86,6 +86,25 @@ def test_build_some_aspects(tmp_path, fake_endpoints):
     assert cache.aspect('Q13') == 'chemical'
     assert header['included'] == ['work', 'chemical']
     assert not any('wd:Q5 ' in query for _, query in fake_endpoints)
+
+
+def test_short_page_does_not_stop_paging(monkeypatch, caplog):
+    """Test that paging goes on after a page short of a few rows."""
+    pages = {0: [1, 2], 3: [4, 5, 6], 6: [7], 9: []}
+    offsets = []
+
+    def stream_items(session, endpoint, query):
+        offset = int(re.search(r'OFFSET (\d+)', query).group(1))
+        offsets.append(offset)
+        return iter(pages[offset])
+
+    monkeypatch.setattr(aspectcache, 'stream_items', stream_items)
+    with caplog.at_level(logging.WARNING):
+        numbers = list(aspectcache.paged_items(object(), MAIN, ['Q5'], 3))
+    assert numbers == [1, 2, 4, 5, 6, 7]
+    assert offsets == [0, 3, 6, 9]
+    assert 'page from offset 0 had only 2 of 3 rows' in caplog.text
+    assert 'offset 6' not in caplog.text
 
 
 def test_write_replaces_file(tmp_path):
