@@ -226,6 +226,7 @@ def backend():
             current_app, 'text_to_topic_q_text_enabled', False),
         'third_parties_enabled': getattr(
             current_app, 'third_parties_enabled', False),
+        'aspect_cache': current_app.aspect_lookup.status(),
     }
 
     # Content negotiation

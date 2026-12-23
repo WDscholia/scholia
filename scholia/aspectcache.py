@@ -523,6 +523,7 @@ class AspectLookup(object):
         self._mtime = None
         self._checked = None
         self._warned = None
+        self._problem = None
 
     def _warn_once(self, key, message, *args):
         if self._warned != key:
@@ -537,6 +538,7 @@ class AspectLookup(object):
         try:
             mtime = os.stat(self.path).st_mtime
         except OSError:
+            self._problem = 'missing'
             self._warn_once('missing', 'No aspect cache %s; build it with '
                             '"scholia refresh-aspect-cache"', self.path)
             return
@@ -544,11 +546,13 @@ class AspectLookup(object):
             try:
                 self._cache = AspectCache(self.path)
             except (OSError, ValueError) as exception:
+                self._problem = 'unreadable'
                 self._warn_once(('unreadable', mtime),
                                 'Cannot read aspect cache %s: %s',
                                 self.path, exception)
                 return
             self._mtime = mtime
+        self._problem = None
         if time.time() - mtime > STALE_AGE:
             self._warn_once(('old', mtime), 'Aspect cache %s is from %s',
                             self.path, self._cache.header.get('created'))
@@ -574,3 +578,41 @@ class AspectLookup(object):
         if self._cache is None:
             return default
         return self._cache.aspect(q, default=default)
+
+    def status(self):
+        """Return the state of the cache, e.g. for the /backend page.
+
+        Returns
+        -------
+        status : dict
+            ``path`` of the file, whether a cache is ``available``, and a
+            ``problem`` with the file: None, 'missing' or 'unreadable'.
+            With a cache also: when it was ``created``, its ``age_hours``,
+            whether it is ``stale`` (older than :data:`STALE_AGE`), the
+            ``aspects`` included, the ``rows`` per aspect, the ``seconds``
+            the refresh took, and the ``endpoints`` it used. While a
+            replaced file cannot be read, these describe the cache in use.
+
+        Examples
+        --------
+        >>> status = AspectLookup('no-such-file.bin').status()
+        >>> status['available'], status['problem']
+        (False, 'missing')
+
+        """
+        self._update()
+        status = {'path': self.path, 'available': self._cache is not None,
+                  'problem': self._problem}
+        if self._cache is None:
+            return status
+        header = self._cache.header
+        age = time.time() - self._mtime
+        status.update(
+            created=header.get('created'),
+            age_hours=round(age / 3600, 1),
+            stale=age > STALE_AGE,
+            aspects=header.get('included', header.get('aspects', [])),
+            rows=header.get('rows', {}),
+            seconds=header.get('seconds'),
+            endpoints=header.get('endpoints', []))
+        return status

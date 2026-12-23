@@ -50,6 +50,27 @@
                 </td>
             </tr>
             <tr>
+                <td><strong>Aspect Cache</strong></td>
+                <td>
+                    {% if aspect_cache.available %}
+                    <span class="badge {{ 'badge-warning' if aspect_cache.stale else 'badge-success' }}">{{ 'Old' if aspect_cache.stale else 'Available' }}</span>
+                    built {{ aspect_cache.created }} ({{ aspect_cache.age_hours }} hours ago)
+                    in {{ aspect_cache.seconds }} s,
+                    {{ '{:,}'.format(aspect_cache.rows.values() | sum) }} rows
+                    from {{ aspect_cache.aspects | length }} aspects
+                    {% if aspect_cache.problem == 'unreadable' %}
+                    <br><span class="badge badge-danger">Unreadable</span>
+                    a newer file could not be read
+                    {% endif %}
+                    {% elif aspect_cache.problem == 'unreadable' %}
+                    <span class="badge badge-danger">Unreadable</span>
+                    {% else %}
+                    <span class="badge badge-danger">Missing</span>
+                    build it with <code>scholia refresh-aspect-cache</code>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
                 <td><strong>Third Parties Enabled</strong></td>
                 <td>
                     {% if third_parties_enabled %}

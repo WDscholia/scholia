@@ -206,6 +206,10 @@ a refresh, so it needs no restart. Without a cache file, every item goes to
 the topic aspect. The log then has a warning, as it has when the cache is
 more than two days old.
 
+The ``/backend`` page shows the state of the cache: when it was built, how
+long ago, and how many rows it has, or that it is missing. With the header
+``Accept: application/json``, it also gives the rows per aspect.
+
 Configuration
 ~~~~~~~~~~~~~
 

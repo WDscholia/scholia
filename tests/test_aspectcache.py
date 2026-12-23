@@ -193,6 +193,32 @@ def test_redirect_q(app):
         assert response.headers['Location'] == location
 
 
+def test_lookup_status(tmp_path):
+    """Test the status of a missing and of an existing cache."""
+    path = tmp_path / 'cache.bin'
+    lookup = AspectLookup(str(path))
+    assert lookup.status() == {'path': str(path), 'available': False,
+                               'problem': 'missing'}
+
+    lookup = AspectLookup(str(path))
+    write_small_cache(path, [0, 1])
+    status = lookup.status()
+    assert status['available'] and status['problem'] is None
+    assert status['created'] == '2026-12-22T00:00:00+00:00'
+    assert not status['stale']
+
+
+def test_backend_shows_aspect_cache(app):
+    """Test that /backend reports the aspect cache, as HTML and JSON."""
+    client = app.test_client()
+    html = client.get('/backend').get_data(as_text=True)
+    assert 'Aspect Cache' in html
+    assert '2026-12-22T00:00:00+00:00' in html
+    data = client.get('/backend',
+                      headers={'Accept': 'application/json'}).get_json()
+    assert data['aspect_cache']['available']
+
+
 def test_every_aspect_has_a_page(app):
     """Test that each aspect in ASPECT_CLASSES has a show_ endpoint."""
     for aspect in aspect_codes():
