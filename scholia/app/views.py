@@ -243,16 +243,34 @@ def backend():
 def index_statistics():
     """Return rendered main statistics page.
 
+    The number of items per aspect comes from the aspect cache, see
+    :mod:`scholia.aspectcache`. The browser fetches the other numbers.
+
     Returns
     -------
     html : str
         Rendered HTML for main statistics page.
 
     """
+    aspect_cache = current_app.aspect_lookup.status()
+    aspects = []
+    for aspect, count in sorted(aspect_cache.get('rows', {}).items(),
+                                key=lambda item: item[1], reverse=True):
+        try:
+            url = url_for('app.show_' + aspect + '_index')
+        except BuildError:
+            # Not every aspect has an index page
+            url = None
+        aspects.append({'name': aspect.replace('_', ' ').capitalize(),
+                        'url': url, 'count': count})
+
     ep = config['query-server'].get('sparql_endpoint')
     editurl = config['query-server'].get('sparql_editurl')
     embedurl = config['query-server'].get('sparql_embedurl')
-    return render_template('index-statistics.html', sparql_endpoint=ep,
+    return render_template('index-statistics.html', aspects=aspects,
+                           aspect_cache=aspect_cache,
+                           stats_url=config['query-server'].get('stats_url'),
+                           sparql_endpoint=ep,
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 
 

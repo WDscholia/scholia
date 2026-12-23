@@ -7,6 +7,29 @@
 
 {{ sparql_to_table('statistics', options={"paging": false}) }}
 
+{% if stats_url %}
+// Total number of triples, from the statistics of the QLever server
+fetch({{ stats_url | tojson }})
+  .then(response => {
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+    return response.json();
+  })
+  .then(stats => {
+    const triples = stats["num-triples-normal"];
+    if (typeof triples !== "number") {
+      throw new Error("no num-triples-normal in the response");
+    }
+    document.getElementById("number-of-triples").textContent =
+      triples.toLocaleString("en-US");
+  })
+  .catch(error => {
+    console.error("Could not get the number of triples:", error);
+    document.getElementById("number-of-triples").textContent = "not available";
+  });
+{% endif %}
+
 {% endblock %}
 
 {% block page_content %}
@@ -19,8 +42,39 @@
     <a href="https://www.wikidata.org/wiki/Wikidata:Statistics">more statistics</a>.
     What is the size of the data corpus relevant to Scholia?
 
+    {% if stats_url %}
+    <p>Total number of triples: <strong id="number-of-triples">loading&hellip;</strong></p>
+    {% endif %}
+
+    <h3 id="aspects">Items per aspect</h3>
+
+    {% if aspects %}
+    <p>
+      Counted on {{ aspect_cache.created[:10] }}. An item can be counted for
+      more than one aspect. Works include the scholarly articles.
+    </p>
+
+    <table class="table table-hover" id="aspects-table">
+      <thead>
+        <tr><th>Count</th><th>Aspect</th></tr>
+      </thead>
+      <tbody>
+        {% for aspect in aspects %}
+        <tr>
+          <td>{{ '{:,}'.format(aspect.count) }}</td>
+          <td>{% if aspect.url %}<a href="{{ aspect.url }}">{{ aspect.name }}</a>{% else %}{{ aspect.name }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>The number of items per aspect is not available on this server.</p>
+    {% endif %}
+
+    <h3 id="properties">Properties, links and identifiers</h3>
+
     <table class="table table-hover" id="statistics-table"></table>
-    
+
 </div>    
 
 {% endblock %}

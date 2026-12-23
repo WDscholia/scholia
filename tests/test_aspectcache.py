@@ -238,6 +238,27 @@ def test_backend_shows_aspect_cache(app):
     assert data['aspect_cache']['available']
 
 
+def test_statistics_shows_aspect_cache(app, tmp_path):
+    """Test that /statistics has the rows per aspect, if there is a cache."""
+    path = tmp_path / 'statistics.bin'
+    header = {'format': aspectcache.FORMAT, 'aspects': aspect_codes(),
+              'created': '2026-12-22T00:00:00+00:00',
+              'rows': {'podcast_season': 78, 'work': 1234567}}
+    aspectcache.write_cache(str(path), b'', header)
+    app.aspect_lookup = AspectLookup(str(path))
+    client = app.test_client()
+    html = client.get('/statistics').get_data(as_text=True)
+    assert '<a href="/work/">Work</a>' in html
+    assert 'Podcast season' in html
+    assert html.index('1,234,567') < html.index('<td>78</td>')
+    assert 'cmd=stats' in html
+
+    app.aspect_lookup = AspectLookup(str(tmp_path / 'missing.bin'))
+    response = client.get('/statistics')
+    assert response.status_code == 200
+    assert 'is not available on this server' in response.get_data(as_text=True)
+
+
 def test_every_aspect_has_a_page(app):
     """Test that each aspect in ASPECT_CLASSES has a show_ endpoint."""
     for aspect in aspect_codes():

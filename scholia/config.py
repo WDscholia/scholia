@@ -24,6 +24,8 @@ sparql_editurl = https://wikidata-query-gui.scholia.wiki/#
 sparql_embedurl = https://wikidata-query-gui.scholia.wiki/embed.html#
 sparql_endpoint_name = View in Wikidata Query GUI
 rest_api_endpoint = https://www.wikidata.org/w/rest.php
+# QLever statistics (JSON), for the number of triples on /statistics
+stats_url = https://qlever.dev/api/wikidata?cmd=stats
 
 [requests]
 user_agent = Scholia/0.3 (github.com/ad-freiburg/scholia; qlever.scholia.wiki)

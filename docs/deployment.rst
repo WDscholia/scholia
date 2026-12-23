@@ -208,7 +208,8 @@ more than two days old.
 
 The ``/backend`` page shows the state of the cache: when it was built, how
 long ago, and how many rows it has, or that it is missing. With the header
-``Accept: application/json``, it also gives the rows per aspect.
+``Accept: application/json``, it also gives the rows per aspect. The
+``/statistics`` page shows the rows per aspect as a table.
 
 Configuration
 ~~~~~~~~~~~~~
