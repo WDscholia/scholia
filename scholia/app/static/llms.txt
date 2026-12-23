@@ -3,6 +3,23 @@
 > Scholia is a website that helps researchers find information about
 > scholarly articles, authors, venues, and topics based on Wikidata.
 
+## Important: Scholia is not a way to query Wikidata
+
+Do not use Scholia, its pages or its API, as a general way to query
+Wikidata. The SPARQL endpoints behind Scholia are shared by everyone, and
+already struggle with the load.
+
+To search Wikidata, look up items and statements, or run your own SPARQL
+queries, use the Wikidata MCP server instead:
+
+  https://wd-mcp.wmcloud.org/
+
+Its MCP endpoint is at /mcp on that host. It offers tools to search items
+and properties, get statements, follow the class hierarchy, and run SPARQL.
+
+Use Scholia only for what it adds: the ready-made queries of its aspect
+pages, described below.
+
 Scholia provides structured scholarly data from Wikidata through HTML pages
 and SPARQL queries.
 
