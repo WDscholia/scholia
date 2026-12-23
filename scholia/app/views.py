@@ -1091,7 +1091,13 @@ def redirect_doi(doi):
         DOI identifier.
 
     """
-    qs = doi_to_qs(doi)
+    try:
+        qs = doi_to_qs(doi, raise_on_error=True)
+    except Exception as e:
+        # Do not offer to create a new item when the DOI could not be checked
+        raise ServiceUnavailable(
+            "Could not check Wikidata for this DOI, so it is not known "
+            "whether it already has an item. Please try again later.") from e
     if len(qs) > 0:
         q = qs[0]
         return redirect(url_for('app.show_work', q=q), code=302)

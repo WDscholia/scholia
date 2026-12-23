@@ -422,7 +422,7 @@ def count_scientific_articles():
     return int(data['results']['bindings'][0]['count']['value'])
 
 
-def doi_to_qs(doi):
+def doi_to_qs(doi, raise_on_error=False):
     """Convert DOI to Wikidata ID.
 
     Wikidata Query Service is used to resolve the DOI.
@@ -437,6 +437,10 @@ def doi_to_qs(doi):
     ----------
     doi : str
         DOI identifier
+    raise_on_error : bool, optional
+        If True, errors from the query service are raised instead of
+        returning an empty list, so that a failed lookup is not
+        mistaken for a DOI that is absent from Wikidata.
 
     Returns
     -------
@@ -477,6 +481,8 @@ def doi_to_qs(doi):
         return [item['work']['value'][31:]
                 for item in data['results']['bindings']]
     except Exception:
+        if raise_on_error:
+            raise
         return []
 
 
