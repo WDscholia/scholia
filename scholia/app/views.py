@@ -41,6 +41,7 @@ ROBOTS_TXT = """User-agent: *
 Allow: /$
 Allow: /about
 Allow: /faq
+Allow: /llms.txt
 Allow: /author/$
 Allow: /organization/$
 Allow: /publisher/$
