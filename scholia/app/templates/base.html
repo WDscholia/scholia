@@ -2,12 +2,22 @@
 
 {% macro sparql_to_table_post(panel, options={}) -%}
 // {{ panel }} table
-sparqlToDataTablePost2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
-`# tool: scholia
-{% include aspect + '_' + panel + '.sparql' %}
-`,
-"#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql",
-options={{ options | tojson }});
+const {{ panel | replace("-", "") }}Observer = new IntersectionObserver({{ panel | replace("-", "") }}HandleIntersection);
+{{ panel | replace("-", "") }}Observer.observe(document.querySelector('#{{ panel }}-table'));
+function {{ panel | replace("-", "") }}HandleIntersection(entries, observer){
+  entries.forEach(entry => {
+    if (entry.intersectionRatio > 0) {
+      sparqlToDataTablePost2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
+        `# tool: scholia
+        {% include aspect + '_' + panel + '.sparql' %}
+        `,
+        "#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql",
+        options={{ options | tojson }}
+      );
+      {{ panel | replace("-", "") }}Observer.unobserve(entry.target);
+    }
+  });
+}
 {%- endmacro %}
 
 {% macro sparql_to_table(panel, options={}) -%}
