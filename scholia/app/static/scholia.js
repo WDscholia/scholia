@@ -902,6 +902,18 @@ function sparqlToMatrix2(endpointUrl, sparql, element, filename){
 
 
 function sparqlToPathWayPageViewer(sparql, filename){
+    sparqlToPathWayPageViewer2(
+        "https://query.wikidata.org/bigdata/namespace/wdq/sparql",
+        sparql, filename
+    );
+}
+
+
+function sparqlToPathWayPageViewer2(endpointUrl, sparql, filename){
+    if (!endpointUrl) endpointUrl = "https://query.wikidata.org/sparql";
+    // overwrite the central URLs of SPARQL specific URLs are found
+    configFromSPARQL = extractConfig(sparql);
+    if (configFromSPARQL["url"]) endpointUrl = configFromSPARQL["url"];
 
     $(document).ready(function() {
         // Hide optional sections until data values are confirmed and ready
@@ -912,9 +924,7 @@ function sparqlToPathWayPageViewer(sparql, filename){
         pathwayViewerSection.style.display = "none"; 
       
         // Check for optional data values and then use them if available
-        const sparqlURL = 'https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=' + 
-          encodeURIComponent(sparql) + '&format=json';
-        sparqlAjax(sparqlURL, { dataType: 'json' }).done(function(response) {
+        sparqlToResponse2(endpointUrl, sparql, function(response) {
           const simpleData = sparqlDataToSimpleData(response);
           const dataValues = simpleData.data[0];
           if ("pathwayDescription" in dataValues) {
@@ -948,9 +958,18 @@ function sparqlToPathWayPageViewer(sparql, filename){
 
 
 function sparqlToShortInchiKey(sparql, key,  element, filename) {
+    sparqlToShortInchiKey2(
+        "https://query.wikidata.org/sparql",
+        "https://query.wikidata.org/#",
+        sparql, key, element, filename
+    );
+}
+
+
+function sparqlToShortInchiKey2(url, editURL, sparql, key, element, filename) {
     var shortkey = key.substring(0,14);
     var new_sparql = sparql.replaceAll("_shortkey_", shortkey);
-    sparqlToDataTable(new_sparql, element, filename);
+    sparqlToDataTable2(url, editURL, new_sparql, element, filename);
 }
 
 

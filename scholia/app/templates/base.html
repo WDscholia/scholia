@@ -63,14 +63,16 @@ sparqlToMatrix2("{{ sparql_endpoint }}", `# tool: scholia
 
 {% macro sparql_to_pathway_viewer(panel) -%}
 // {{ panel }} optional viewer
-sparqlToPathWayPageViewer(`# tool: scholia
+sparqlToPathWayPageViewer2("{{ sparql_endpoint }}",
+`# tool: scholia
 {% include aspect + '_' + panel + '.sparql' %}`,
 "{{ aspect }}_{{ panel }}.sparql" );
 {%- endmacro %}
 
 {% macro sparql_to_404shortinchikey(panel) -%}
 // {{ panel }} short_inchikey
-sparqlToShortInchiKey(`# tool: scholia
+sparqlToShortInchiKey2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
+`# tool: scholia
 {% include aspect + '_' + panel + '.sparql' %}`,
 "{{inchikey}}",
 "#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql" );
