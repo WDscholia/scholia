@@ -1,4 +1,8 @@
 {% import 'sparql-helpers.sparql' as sparql_helpers -%}
+# Wikidata Split Main Next:
+#sparql_endpoint = https://query-next.wikidata.org/sparql
+#sparql_editurl = https://query-next.wikidata.org/#
+#sparql_embedurl = https://query-next.wikidata.org/embed.html#
 # title: biological processes in which this chemical is involved
 PREFIX target: <http://www.wikidata.org/entity/{{ q }}>
 PREFIX bd: <http://www.bigdata.com/rdf#>
