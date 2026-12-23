@@ -533,14 +533,26 @@ def redirect_l(lexeme):
     return redirect(url_for('app.show_lexeme', lexeme=lexeme), code=302)
 
 
-@main.route("/" + q_pattern)
-def redirect_q(q):
-    """Detect and redirect to Scholia class page.
+def q_to_aspect(q):
+    """Determine the aspect of a Wikidata item.
 
     Parameters
     ----------
     q : str
-        Wikidata item identifier
+        Wikidata item identifier.
+
+    Returns
+    -------
+    aspect : str
+        The aspect, e.g. 'author', or 'topic' when the aspect cannot be
+        determined.
+    found : bool
+        False when the aspect is the 'topic' fallback because the item
+        could not be fetched.
+
+    Notes
+    -----
+    This uses one call to the Wikidata REST API, not a SPARQL query.
 
     """
     try:
@@ -551,11 +563,23 @@ def redirect_q(q):
         classes = rest_entity_to_classes(entity)
 
         # match classes to aspect
-        aspect = classes_to_aspect(classes)
+        return classes_to_aspect(classes), True
     except Exception:
         # fallback
-        aspect = 'topic'
+        return 'topic', False
 
+
+@main.route("/" + q_pattern)
+def redirect_q(q):
+    """Detect and redirect to Scholia class page.
+
+    Parameters
+    ----------
+    q : str
+        Wikidata item identifier
+
+    """
+    aspect, _ = q_to_aspect(q)
     method = 'app.show_' + aspect
     return redirect(url_for(method, q=q), code=302)
 
@@ -3345,6 +3369,41 @@ def show_llms_txt():
     filepath = os.path.join(current_app.static_folder, 'llms.txt')
     with open(filepath) as f:
         return Response(f.read(), mimetype='text/plain')
+
+
+@main.route('/api/aspect/' + q_pattern)
+def api_aspect(q):
+    """Return the aspect of a Wikidata item as JSON.
+
+    Lets LLM agents and other clients find the aspect of an item, and thus
+    which panels of ``/api/sparql/<aspect>/<qid>/<panel>`` apply, without
+    fetching an HTML page or running a SPARQL query.
+
+    Parameters
+    ----------
+    q : str
+        Wikidata item identifier.
+
+    Returns
+    -------
+    response : flask.Response
+        JSON with ``qid``, ``aspect``, ``page`` (the path of the aspect page)
+        and ``found``, which is false when ``aspect`` is the ``topic``
+        fallback because the item could not be fetched.
+
+    """
+    aspect, found = q_to_aspect(q)
+    response = jsonify({
+        'qid': q,
+        'aspect': aspect,
+        'page': url_for('app.show_' + aspect, q=q),
+        'found': found,
+    })
+    if found:
+        # The aspect of an item rarely changes; let clients reuse it
+        response.cache_control.public = True
+        response.cache_control.max_age = 86400
+    return response
 
 
 @main.route('/api/sparql/<aspect>/<qid>/<panel>')

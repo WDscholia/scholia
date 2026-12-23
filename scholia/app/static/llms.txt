@@ -23,11 +23,25 @@ pages, described below.
 Scholia provides structured scholarly data from Wikidata through HTML pages
 and SPARQL queries.
 
-## For LLM agents: Use the SPARQL API, not HTML scraping
+## Learning abpit the Scholia SPARQL queries: use the API, not HTML scraping
 
 Each entity page (e.g. /work/Q123, /author/Q456) renders data panels via
 SPARQL queries. Instead of scraping HTML pages, LLM agents should use the
 SPARQL API endpoint provided by Scholia.
+
+### Finding the aspect of an item
+
+To find which aspect (and thus which panels) applies to a Wikidata item,
+without fetching an HTML page or running a SPARQL query:
+
+  https://scholia.toolforge.org/api/aspect/<qid>
+
+This returns JSON, for example:
+
+  {"qid": "Q80", "aspect": "author", "page": "/author/Q80", "found": true}
+
+When `found` is false, the item could not be looked up and `aspect` is the
+fallback `topic`.
 
 ### The SPARQL API endpoint
 
