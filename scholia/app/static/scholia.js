@@ -391,7 +391,13 @@ function sparqlToDataTablePost2(url, editURL, sparql, element, filename, options
     var sDom = (typeof options.sDom === 'undefined') ? 'lfrtip' : options.sDom;
     var sparqlEndpointName = (typeof options.sparqlEndpointName === 'undefined')
         ? window.jsConfig.sparqlEndpointName : options.sparqlEndpointName;
-    
+
+    // overwrite the central URLs of SPARQL specific URLs are found
+    configFromSPARQL = extractConfig(sparql);
+    if (configFromSPARQL["url"]) url = configFromSPARQL["url"];
+    if (configFromSPARQL["editURL"]) editURL = configFromSPARQL["editURL"];
+    if (configFromSPARQL["endpointName"]) sparqlEndpointName = configFromSPARQL["endpointName"];
+
     $(element).html("<div class='loader'><div></div><div></div><div></div></div>");
 
     sparqlAjax(url, {
