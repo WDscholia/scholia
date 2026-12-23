@@ -688,58 +688,54 @@ function sparqlToIframe2(url, editURL, embedURL, sparql, element, filename) {
     $iframe.attr('data-src', url);
     $iframe.attr('loading', 'lazy');
 
-    // Define the options for the Intersection Observer
-    const options = {
+    // The check below and the embedded page each run the query, so do
+    // neither before the panel becomes visible: off-screen panels and
+    // panels in hidden tabs run no query until the visitor gets to them.
+    let checked = false;
+    const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting || checked) return;
+            checked = true;
+            observer.unobserve($iframe[0]);
+            checkAndLoad();
+        });
+    }, {
         root: null,
         rootMargin: '0px',
         threshold: 0.1 // Trigger when 10% of the element is visible
-    };
-
-    // Create a new Intersection Observer instance
-    const observer = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            // If the iframe enters the viewport, load its content
-            if (entry.isIntersecting) {
-                const src = $iframe.data('src');
-                if (src) {
-                    $iframe.attr('src', src);
-                    // Unobserve the iframe to stop observing once loaded
-                    observer.unobserve($iframe[0]);
-                }
-            }
-        });
-    }, options);
-
-    // The embedded page runs the same query itself, so only start
-    // observing (and thus loading) the iframe after the queued check below
-    // has finished, and not at all if the query has no results.
-    sparqlAjax({
-        url: wikidata_sparql,
-        headers: { Accept: "application/sparql-results+xml" },
-        success: function (data) {
-            let $xml = $(data);
-            let results = $xml.find('results');
-            if (results.text().trim().length === 0) {
-                $iframe.parent().css("display", "none");
-                $iframe.parent().after('<hr><p>This query yielded no results. You can still try to find something by ' +
-                    '<a href="' + wikidata_query + '" target="_blank">modifying it</a>.</p>');
-            } else {
-                observer.observe($iframe[0]);
-            }
-            $iframe.parent().after(
-                '<span style="float:right; font-size:smaller">' +
-                    '<a href="https://github.com/ad-freiburg/scholia/blob/qlever/scholia/app/templates/' + filename + '">' +
-                        filename.replace("_", ": ") +
-                    '</a>' +
-                '</span>'
-            );
-        },
-        error: function (jqXHR, textStatus, errorThrown) {
-            console.error(filename + " iFrame query failed. " + textStatus + " " + errorThrown)
-            // let the embedded page show the error
-            observer.observe($iframe[0]);
-        },
     });
+    observer.observe($iframe[0]);
+
+    // Check whether the query has results, and only then load the iframe
+    function checkAndLoad() {
+        sparqlAjax({
+            url: wikidata_sparql,
+            headers: { Accept: "application/sparql-results+xml" },
+            success: function (data) {
+                let $xml = $(data);
+                let results = $xml.find('results');
+                if (results.text().trim().length === 0) {
+                    $iframe.parent().css("display", "none");
+                    $iframe.parent().after('<hr><p>This query yielded no results. You can still try to find something by ' +
+                        '<a href="' + wikidata_query + '" target="_blank">modifying it</a>.</p>');
+                } else {
+                    $iframe.attr('src', url);
+                }
+                $iframe.parent().after(
+                    '<span style="float:right; font-size:smaller">' +
+                        '<a href="https://github.com/ad-freiburg/scholia/blob/qlever/scholia/app/templates/' + filename + '">' +
+                            filename.replace("_", ": ") +
+                        '</a>' +
+                    '</span>'
+                );
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.error(filename + " iFrame query failed. " + textStatus + " " + errorThrown)
+                // let the embedded page show the error
+                $iframe.attr('src', url);
+            },
+        });
+    }
 }
 
 
