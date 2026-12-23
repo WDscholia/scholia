@@ -9,15 +9,15 @@ SELECT (ROUND(1000 * ?distance_) / 1000 AS ?distance) ?work ?workLabel (CONCAT("
   ?location ?locationLabel (CONCAT("/topic/", SUBSTR(STR(?location),32)) AS ?locationUrl)
 WHERE {
   {
-    SELECT DISTINCT ?work ?workLabel ?location ?locationLabel (MIN(?distances) AS ?distance_) WHERE {
+    SELECT ?work ?location (MIN(?distances) AS ?distance_) WHERE {
       ?work wdt:P921 ?location .
       ?location p:P625 ?other_geo_statement .
       # Some locations have unknown geocoordinates indicated with novalue
-      # psv will remove them. 
+      # psv will remove them.
       ?other_geo_statement ps:P625 ?other_geo .
       ?other_geo_statement psv:P625 [] .
       # Remove articles from encyclopedia and dictionaries
-      # Filter is more expensive when applied here. 
+      # Filter is more expensive when applied here.
       MINUS {
         ?work wdt:P31 wd:Q17329259
       }
@@ -27,11 +27,12 @@ WHERE {
       wd:{{ q }} wdt:P159*/wdt:P625 ?geo .
       BIND (geof:distance(?other_geo,?geo) AS ?distances)
       FILTER ( BOUND(?distances) )
-      {{ sparql_helpers.labels(["?location", "?work"], languages) }}
     }
-    GROUP BY ?work ?workLabel ?location ?locationLabel
+    GROUP BY ?work ?location
     ORDER BY ?distance_
     LIMIT 500
   }
+  # Labels only for the 500 rows that are kept
+  {{ sparql_helpers.labels(["?location", "?work"], languages) }}
 }
 ORDER BY ?distance
