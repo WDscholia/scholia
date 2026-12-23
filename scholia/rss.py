@@ -73,28 +73,40 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-SELECT ?work ?workLabel ?date (?published_in AS ?description)
+SELECT ?work ?workLabel ?date
+  (?published_in AS ?description)
 WHERE {{
   {{
     SELECT
-      (MIN(?dates) AS ?date)
-      ?work
-      (GROUP_CONCAT(?published_in_label; separator=", ") AS ?published_in)
+      ?work ?date
+      (GROUP_CONCAT(?published_in_label; separator=', ') AS ?published_in)
     WHERE {{
-      ?work wdt:P50 wd:{q} .
-      ?work wdt:P577 ?datetimes .
-      BIND(xsd:date(?datetimes) AS ?dates)
-      OPTIONAL {{
-        ?work wdt:P1433 ?venue .
-        OPTIONAL {{
-          ?venue rdfs:label ?published_in_label .
-          FILTER(LANG(?published_in_label) = 'en')
+      # First the 10 latest works, then the venues of only these
+      {{
+        SELECT ?work (MIN(?dates) AS ?date)
+        WHERE {{
+          ?work wdt:P50 wd:{q} .
+          ?work wdt:P577 ?datetimes .
+          BIND(xsd:date(?datetimes) AS ?dates)
         }}
+        GROUP BY ?work
+        ORDER BY DESC(?date)
+        LIMIT 10
+      }}
+      OPTIONAL {{ ?work wdt:P1433 ?found . }}
+      # As labels_unbound in sparql-helpers.sparql: slow if ?venue is unbound
+      BIND(COALESCE(?found, <http://doesntexist.example.com/nexistepas>)
+           AS ?venue)
+      OPTIONAL {{
+        ?venue rdfs:label ?published_in_label .
+        FILTER(LANG(?published_in_label) = 'en')
+      }}
+      OPTIONAL {{
+        ?venue rdfs:label ?published_in_label .
+        FILTER(LANG(?published_in_label) = 'mul')
       }}
     }}
-    GROUP BY ?work
-    ORDER BY DESC(?date)
-    LIMIT 10
+    GROUP BY ?work ?date
   }}
 
   OPTIONAL {{ ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = 'en') }}
@@ -112,24 +124,35 @@ SELECT ?work ?workLabel ?date (?author AS ?description)
 WHERE {{
   {{
     SELECT
-      (MIN(?dates) AS ?date)
-      ?work
+      ?work ?date
       (GROUP_CONCAT(?author_label; separator=', ') AS ?author)
     WHERE {{
-      ?work wdt:P1433 wd:{q} .
-      ?work wdt:P577 ?datetimes .
-      BIND(xsd:date(?datetimes) AS ?dates)
-      OPTIONAL {{
-        ?work wdt:P50 ?author_ .
-        OPTIONAL {{
-          ?author_ rdfs:label ?author_label .
-          FILTER(LANG(?author_label) = 'en')
+      # First the 10 latest works, then the authors of only these
+      {{
+        SELECT ?work (MIN(?dates) AS ?date)
+        WHERE {{
+          ?work wdt:P1433 wd:{q} .
+          ?work wdt:P577 ?datetimes .
+          BIND(xsd:date(?datetimes) AS ?dates)
         }}
+        GROUP BY ?work
+        ORDER BY DESC(?date)
+        LIMIT 10
+      }}
+      OPTIONAL {{ ?work wdt:P50 ?found . }}
+      # As labels_unbound in sparql-helpers.sparql: slow if ?author_ is unbound
+      BIND(COALESCE(?found, <http://doesntexist.example.com/nexistepas>)
+           AS ?author_)
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'en')
+      }}
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'mul')
       }}
     }}
-    GROUP BY ?work
-    ORDER BY DESC(?date)
-    LIMIT 10
+    GROUP BY ?work ?date
   }}
 
   OPTIONAL {{ ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = 'en') }}
@@ -147,26 +170,42 @@ SELECT ?work ?workLabel ?date (?author AS ?description)
 WHERE {{
   {{
     SELECT
-      (MIN(?dates) AS ?date)
-      ?work
+      ?work ?date
       (GROUP_CONCAT(?author_label; separator=', ') AS ?author)
     WHERE {{
-      ?work
-        wdt:P921 / (wdt:P361+ | wdt:P1269+ | (wdt:P31* / wdt:P279*) )
-        wd:{q} .
-      ?work wdt:P577 ?datetimes .
-      BIND(xsd:date(?datetimes) AS ?dates)
-      OPTIONAL {{
-        ?work wdt:P50 ?author_ .
-        OPTIONAL {{
-          ?author_ rdfs:label ?author_label .
-          FILTER(LANG(?author_label) = 'en')
+      # First the 20 latest works, then the authors of only these
+      {{
+        SELECT ?work (MIN(?dates) AS ?date)
+        WHERE {{
+          {{
+            SELECT DISTINCT ?work
+            WHERE {{
+              ?work
+                wdt:P921 / (wdt:P361+ | wdt:P1269+ | (wdt:P31* / wdt:P279*) )
+                wd:{q} .
+            }}
+          }}
+          ?work wdt:P577 ?datetimes .
+          BIND(xsd:date(?datetimes) AS ?dates)
         }}
+        GROUP BY ?work
+        ORDER BY DESC(?date)
+        LIMIT 20
+      }}
+      OPTIONAL {{ ?work wdt:P50 ?found . }}
+      # As labels_unbound in sparql-helpers.sparql: slow if ?author_ is unbound
+      BIND(COALESCE(?found, <http://doesntexist.example.com/nexistepas>)
+           AS ?author_)
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'en')
+      }}
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'mul')
       }}
     }}
-    GROUP BY ?work
-    ORDER BY DESC(?date)
-    LIMIT 20
+    GROUP BY ?work ?date
   }}
 
   OPTIONAL {{ ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = 'en') }}
@@ -184,25 +223,43 @@ SELECT ?work ?workLabel ?date (?author AS ?description)
 WHERE {{
   {{
     SELECT
-      (MIN(?dates) AS ?date)
-      ?work
+      ?work ?date
       (GROUP_CONCAT(DISTINCT ?author_label; separator=', ') AS ?author)
     WHERE {{
-      ?researcher ( wdt:P108 | wdt:P463 | wdt:P1416 ) / wdt:P361* wd:{q} .
-      ?work wdt:P50 ?researcher .
-      ?work wdt:P577 ?datetimes .
-      BIND(xsd:date(?datetimes) AS ?dates)
-      OPTIONAL {{
-        ?work wdt:P50 ?author_ .
-        OPTIONAL {{
-          ?author_ rdfs:label ?author_label .
-          FILTER(LANG(?author_label) = 'en')
+      # First the 10 latest works, then the authors of only these
+      {{
+        SELECT ?work (MIN(?dates) AS ?date)
+        WHERE {{
+          {{
+            SELECT DISTINCT ?work
+            WHERE {{
+              ?researcher
+                ( wdt:P108 | wdt:P463 | wdt:P1416 ) / wdt:P361*
+                wd:{q} .
+              ?work wdt:P50 ?researcher .
+            }}
+          }}
+          ?work wdt:P577 ?datetimes .
+          BIND(xsd:date(?datetimes) AS ?dates)
         }}
+        GROUP BY ?work
+        ORDER BY DESC(?date)
+        LIMIT 10
+      }}
+      OPTIONAL {{ ?work wdt:P50 ?found . }}
+      # As labels_unbound in sparql-helpers.sparql: slow if ?author_ is unbound
+      BIND(COALESCE(?found, <http://doesntexist.example.com/nexistepas>)
+           AS ?author_)
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'en')
+      }}
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'mul')
       }}
     }}
-    GROUP BY ?work
-    ORDER BY DESC(?date)
-    LIMIT 10
+    GROUP BY ?work ?date
   }}
 
   OPTIONAL {{ ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = 'en') }}
@@ -222,25 +279,35 @@ SELECT ?work ?workLabel ?date (?author AS ?description)
 WHERE {{
   {{
     SELECT
-      (MIN(?dates) AS ?date)
-      ?work
+      ?work ?date
       (GROUP_CONCAT(DISTINCT ?author_label; separator=', ') AS ?author)
     WHERE {{
-      ?work p:P859 ?sponsor_statement ;
-            wdt:P577 ?datetimes .
-      ?sponsor_statement ps:P859 wd:{q} .
-      BIND(xsd:date(?datetimes) AS ?dates)
-      OPTIONAL {{
-        ?work wdt:P50 ?author_ .
-        OPTIONAL {{
-          ?author_ rdfs:label ?author_label .
-          FILTER(LANG(?author_label) = 'en')
+      # First the 10 latest works, then the authors of only these
+      {{
+        SELECT ?work (MIN(?dates) AS ?date)
+        WHERE {{
+          ?work p:P859 / ps:P859 wd:{q} .
+          ?work wdt:P577 ?datetimes .
+          BIND(xsd:date(?datetimes) AS ?dates)
         }}
+        GROUP BY ?work
+        ORDER BY DESC(?date)
+        LIMIT 10
+      }}
+      OPTIONAL {{ ?work wdt:P50 ?found . }}
+      # As labels_unbound in sparql-helpers.sparql: slow if ?author_ is unbound
+      BIND(COALESCE(?found, <http://doesntexist.example.com/nexistepas>)
+           AS ?author_)
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'en')
+      }}
+      OPTIONAL {{
+        ?author_ rdfs:label ?author_label .
+        FILTER(LANG(?author_label) = 'mul')
       }}
     }}
-    GROUP BY ?work
-    ORDER BY DESC(?date)
-    LIMIT 10
+    GROUP BY ?work ?date
   }}
 
   OPTIONAL {{ ?work rdfs:label ?workLabel . FILTER(LANG(?workLabel) = 'en') }}
