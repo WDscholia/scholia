@@ -364,14 +364,6 @@ function sparqlToResponse2(endpointUrl, sparql, doneCallback) {
 }
 
 
-function sparqlToResponse(sparql, doneCallback) {
-    return sparqlToResponse2(
-        "https://query.wikidata.org/bigdata/namespace/wdq/sparql",
-        sparql, doneCallback
-    );
-}
-
-
 function sparqlDataToSimpleData(response) {
     // Convert long JSON data from SPARQL endpoint to short form
     let data = response.results.bindings;
@@ -385,15 +377,6 @@ function sparqlDataToSimpleData(response) {
         convertedData.push(convertedRow);
     }
     return { data: convertedData, columns: columns };
-}
-
-
-function sparqlToDataTablePost(sparql, element, filename, options = {}) {
-    sparqlToDataTablePost2(
-        "https://query.wikidata.org/sparql",
-        "https://query.wikidata.org/#",
-        sparql, element, filename, options
-    );
 }
 
 
@@ -456,15 +439,6 @@ function sparqlToDataTablePost2(url, editURL, sparql, element, filename, options
                 '</a></span></caption>'
         );
     });
-}
-
-
-function sparqlToDataTable(sparql, element, filename, options = {}) {
-    sparqlToDataTablePost2(
-        "https://query.wikidata.org/sparql",
-        "https://query.wikidata.org/",
-        sparql, element, filename, options
-    );
 }
 
 
@@ -656,16 +630,6 @@ function sparqlToDataTable2(url, editURL, sparql, element, filename, options = {
 }
 
 
-function sparqlToIframe(sparql, element, filename) {
-    sparqlToIframe2(
-        "https://query.wikidata.org/sparql",
-        "https://query.wikidata.org/#",
-        "https://query.wikidata.org/embed.html#",
-        sparql, element, filename, options
-    );
-}
-
-
 function sparqlToIframe2(url, editURL, embedURL, sparql, element, filename) {
     let $iframe = $(element);
     if (!url) url = "https://query.wikidata.org/sparql";
@@ -736,14 +700,6 @@ function sparqlToIframe2(url, editURL, embedURL, sparql, element, filename) {
             },
         });
     }
-}
-
-
-function sparqlToMatrix(sparql, element, filename){
-    sparqlToMatrix2(
-        "https://query.wikidata.org/sparql",
-        sparql, element, filename
-    );
 }
 
 
@@ -901,14 +857,6 @@ function sparqlToMatrix2(endpointUrl, sparql, element, filename){
 }
 
 
-function sparqlToPathWayPageViewer(sparql, filename){
-    sparqlToPathWayPageViewer2(
-        "https://query.wikidata.org/bigdata/namespace/wdq/sparql",
-        sparql, filename
-    );
-}
-
-
 function sparqlToPathWayPageViewer2(endpointUrl, sparql, filename){
     if (!endpointUrl) endpointUrl = "https://query.wikidata.org/sparql";
     // overwrite the central URLs of SPARQL specific URLs are found
@@ -957,27 +905,10 @@ function sparqlToPathWayPageViewer2(endpointUrl, sparql, filename){
 }
 
 
-function sparqlToShortInchiKey(sparql, key,  element, filename) {
-    sparqlToShortInchiKey2(
-        "https://query.wikidata.org/sparql",
-        "https://query.wikidata.org/#",
-        sparql, key, element, filename
-    );
-}
-
-
 function sparqlToShortInchiKey2(url, editURL, sparql, key, element, filename) {
     var shortkey = key.substring(0,14);
     var new_sparql = sparql.replaceAll("_shortkey_", shortkey);
     sparqlToDataTable2(url, editURL, new_sparql, element, filename);
-}
-
-
-function askQuery(panel, askQuery, callback) {
-    askQuery2(
-        "https://query.wikidata.org/sparql",
-        panel, askQuery, callback
-    );
 }
 
 
