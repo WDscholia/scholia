@@ -48,8 +48,11 @@ The sections are:
 
 ``[requests]``
     The User-Agent of Scholia's own requests to Wikidata and other
-    services. Give each instance its own, with a URL, so that services
-    can tell instances apart.
+    services. Give each instance its own, with a full URL (``https://...``)
+    or an email address, so that services can tell instances apart.
+    Without one, Wikimedia's `rate limits
+    <https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits>`_ are much
+    stricter, and pages such as ``/orcid/...`` may fail.
 
 ``[aspects]``
     The aspects the instance shows, or ``all``.

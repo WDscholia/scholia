@@ -28,7 +28,8 @@ rest_api_endpoint = https://www.wikidata.org/w/rest.php
 stats_url = https://qlever.dev/api/wikidata?cmd=stats
 
 [requests]
-user_agent = Scholia/0.3 (github.com/ad-freiburg/scholia; qlever.scholia.wiki)
+# Wikimedia's rate limits are stricter without a full URL or an email address
+user_agent = Scholia/0.3 (https://github.com/ad-freiburg/scholia; https://qlever.scholia.wiki)
 
 [aspect-cache]
 # Aspect of each Wikidata item, built by `scholia refresh-aspect-cache`.

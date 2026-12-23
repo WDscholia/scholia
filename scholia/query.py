@@ -60,6 +60,7 @@ import requests
 from requests.adapters import HTTPAdapter
 
 import re
+import time
 
 from six import u
 
@@ -107,6 +108,11 @@ class InitialDelayRetry(Retry):
 
 SPARQL_ENDPOINT = config['query-server'].get('sparql_endpoint')
 
+# Search of MediaWiki's REST API, not the Wikibase one, which cannot search
+# for the value of a statement
+REST_SEARCH_URL = (config['query-server'].get('rest_api_endpoint')
+                   + '/v1/search/page')
+
 USER_AGENT = config['requests'].get('user_agent')
 
 HEADERS = {'User-Agent': USER_AGENT}
@@ -124,6 +130,16 @@ _retry = InitialDelayRetry(
 http_session = requests.Session()
 http_session.mount('https://', HTTPAdapter(max_retries=_retry))
 http_session.mount('http://', HTTPAdapter(max_retries=_retry))
+
+# Session for lookups of single items. It does not retry by itself: a visitor
+# is waiting, and waiting for a rate limit would keep a web worker busy.
+lookup_session = requests.Session()
+
+# Seconds to wait for a connection and for the response in a lookup
+LOOKUP_TIMEOUT = (3, 10)
+
+# Seconds to wait before the only retry of a search, after HTTP 5xx
+SEARCH_RETRY_WAIT = 1
 
 # Instead of of querying common ISO 639 codes, they are just listed
 # here
@@ -208,6 +224,12 @@ class QueryResultError(Exception):
     pass
 
 
+class QueryServiceError(QueryResultError):
+    """A SPARQL endpoint gave no results, e.g. because of a rate limit."""
+
+    pass
+
+
 def escape_string(string):
     r"""Escape string to be used in SPARQL query.
 
@@ -249,13 +271,139 @@ def query_to_bindings(query):
     bindings : list
         Data as list of dicts.
 
-    """
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
+    Raises
+    ------
+    QueryServiceError
+        If the endpoint does not return results.
 
-    return data['results']['bindings']
+    """
+    return _endpoint_bindings(http_session, SPARQL_ENDPOINT, query)
+
+
+def _endpoint_bindings(session, endpoint, query, timeout=None):
+    """Return response bindings of a query from one endpoint.
+
+    Parameters
+    ----------
+    session : requests.Session
+        HTTP session.
+    endpoint : str
+        URL of the SPARQL endpoint.
+    query : str
+        SPARQL query.
+    timeout : float or tuple or None
+        Timeout of the request in seconds.
+
+    Returns
+    -------
+    bindings : list
+        Data as list of dicts.
+
+    Raises
+    ------
+    QueryServiceError
+        If the endpoint does not return results. A SPARQL endpoint can
+        answer with JSON that has an error message instead of results.
+
+    """
+    params = {'query': query, 'format': 'json'}
+    try:
+        response = session.get(endpoint, params=params, headers=HEADERS,
+                               timeout=timeout)
+    except requests.exceptions.RequestException as exception:
+        raise QueryServiceError(f'{endpoint}: {exception}') from exception
+    try:
+        data = response.json()
+        if response.status_code == 200:
+            return data['results']['bindings']
+        message = data['exception']
+    except (ValueError, KeyError, TypeError):
+        message = response.text
+    raise QueryServiceError(
+        f'HTTP {response.status_code} from {endpoint}: {message[:300]}')
+
+
+def lookup_bindings(query):
+    """Return response bindings of a small SPARQL query, without retries.
+
+    Parameters
+    ----------
+    query : str
+        SPARQL query.
+
+    Returns
+    -------
+    bindings : list
+        Data as list of dicts.
+
+    Raises
+    ------
+    QueryServiceError
+        If the endpoint does not return results.
+
+    """
+    return _endpoint_bindings(lookup_session, SPARQL_ENDPOINT, query,
+                              timeout=LOOKUP_TIMEOUT)
+
+
+def search_identifier(property, identifier):
+    """Find the Wikidata items with an identifier, without SPARQL.
+
+    Uses the `haswbstatement` keyword of the Wikidata search, through the
+    REST API.
+
+    Parameters
+    ----------
+    property : str
+        Wikidata property of the identifier, e.g. 'P496'.
+    identifier : str
+        Value of the identifier.
+
+    Returns
+    -------
+    qs : list of str
+        List of zero or more strings with Wikidata IDs.
+
+    Raises
+    ------
+    QueryServiceError
+        If the search does not work, e.g. because of a rate limit.
+
+    Notes
+    -----
+    The search ignores upper and lower case. It works for text values, such
+    as identifiers, but not for numbers and URLs.
+
+    Examples
+    --------
+    >>> search_identifier('P496', '0000-0001-6128-3356')
+    ['Q20980928']
+
+    """
+    # In a search, '|' separates alternatives and a '*' at the end matches
+    # any value that starts with the text before it.
+    if '|' in identifier or identifier.endswith('*'):
+        return []
+    search = f'haswbstatement:"{property}={escape_string(identifier)}"'
+    try:
+        for attempt in range(2):
+            response = lookup_session.get(
+                REST_SEARCH_URL, params={'q': search, 'limit': 10},
+                headers=HEADERS, timeout=LOOKUP_TIMEOUT)
+            if response.status_code < 500 or attempt == 1:
+                break
+            # Now and then the search is "currently too busy" for a moment
+            time.sleep(SEARCH_RETRY_WAIT)
+    except requests.exceptions.RequestException as exception:
+        raise QueryServiceError(
+            f'{REST_SEARCH_URL}: {exception}') from exception
+    if response.status_code == 200:
+        try:
+            return [page['key'] for page in response.json()['pages']]
+        except (ValueError, KeyError, TypeError):
+            pass
+    raise QueryServiceError(f'HTTP {response.status_code} from '
+                            f'{REST_SEARCH_URL}: {response.text[:300]}')
 
 
 def arxiv_to_qs(arxiv):
@@ -344,8 +492,8 @@ def identifier_to_qs(property, identifier):
 
     Notes
     -----
-    The Wikidata Query Service is queried to resolve the given identifier. If
-    an error happens an empty list is returned.
+    The Wikidata search is used to resolve the given identifier, see
+    :func:`search_identifier`. If an error happens an empty list is returned.
 
     Examples
     --------
@@ -356,21 +504,10 @@ def identifier_to_qs(property, identifier):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'SELECT ?work {{ ?work wdt:{property} "{identifier}" }}').format(
-        property=property,
-        identifier=escape_string(identifier),
-    )
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
     try:
-        response = http_session.get(url, params=params, headers=HEADERS)
-        data = response.json()
-    except Exception:
+        return search_identifier(property, identifier)
+    except QueryServiceError:
         return []
-    return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
 
 
 def count_authorships():
@@ -425,7 +562,8 @@ def count_scientific_articles():
 def doi_to_qs(doi):
     """Convert DOI to Wikidata ID.
 
-    Wikidata Query Service is used to resolve the DOI.
+    The Wikidata search is used to resolve the DOI. If an error happens an
+    empty list is returned.
 
     If the DOI is given as a URL or with a "doi:" prefix,
     that is removed first.
@@ -464,26 +602,13 @@ def doi_to_qs(doi):
 
     """
     doi = re.sub(r'(?i)^(https?://(www\.|dx\.)?doi\.org/?|doi:)', '', doi)
-    query = SPARQL_PREFIXES + (
-        'select ?work where {{ ?work wdt:P356 "{doi}" }}').format(
-        doi=escape_string(doi.upper()))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    try:
-        response = http_session.get(url, params=params, headers=HEADERS)
-        data = response.json()
-
-        return [item['work']['value'][31:]
-                for item in data['results']['bindings']]
-    except Exception:
-        return []
+    return identifier_to_qs('P356', doi.upper())
 
 
 def doi_prefix_to_qs(doi):
     """Convert DOI prefix to Wikidata ID.
 
-    Wikidata Query Service is used to resolve the DOI.
+    The Wikidata search is used to resolve the DOI prefix.
 
     The DOI string is converted to uppercase before any
     query is made. Uppercase DOIs are default in Wikidata.
@@ -507,17 +632,7 @@ def doi_prefix_to_qs(doi):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?work where {{ ?work wdt:P1662 "{doi}" }}').format(
-        doi=escape_string(doi.upper()))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P1662', doi)
 
 
 def iso639_to_q(language):
@@ -593,17 +708,7 @@ def pubchem_to_qs(cid):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?chemical where {{ ?chemical wdt:P662 "{cid}" }}').format(
-        cid=cid)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['chemical']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P662', cid)
 
 
 def openalex_to_qs(openalex):
@@ -655,17 +760,7 @@ def pubmed_to_qs(pmid):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?work where {{ ?work wdt:P698 "{pmid}" }}').format(
-        pmid=pmid)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P698', pmid)
 
 
 def ror_to_qs(rorid):
@@ -689,17 +784,7 @@ def ror_to_qs(rorid):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?work where {{ ?work wdt:P6782 "{rorid}" }}').format(
-        rorid=rorid)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P6782', rorid)
 
 
 def uniprot_to_qs(protein):
@@ -726,17 +811,7 @@ def uniprot_to_qs(protein):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?protein where {{ ?protein wdt:P352 "{protein}" }}').format(
-        protein=protein)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['protein']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P352', protein)
 
 
 def ncbi_gene_to_qs(gene):
@@ -763,17 +838,7 @@ def ncbi_gene_to_qs(gene):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?gene where {{ ?gene wdt:P351 "{gene}" }}').format(
-        gene=gene)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['gene']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P351', gene)
 
 
 def ncbi_taxon_to_qs(taxon):
@@ -800,17 +865,7 @@ def ncbi_taxon_to_qs(taxon):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?work where {{ ?work wdt:P685 "{taxon}" }}').format(
-        taxon=taxon)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P685', taxon)
 
 
 def wikipathways_to_qs(wpid):
@@ -834,18 +889,7 @@ def wikipathways_to_qs(wpid):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?work where {{ VALUES ?wpid {{ "{wpid}" }} '
-        '?work wdt:P2410 ?wpid }}').format(
-             wpid=wpid)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P2410', wpid)
 
 
 def issn_to_qs(issn):
@@ -867,17 +911,7 @@ def issn_to_qs(issn):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?author where {{ ?author wdt:P236 "{issn}" }}').format(
-        issn=escape_string(issn))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['author']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P236', issn)
 
 
 def omim_to_qs(omimID):
@@ -899,17 +933,7 @@ def omim_to_qs(omimID):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?disease where {{ ?disease wdt:P492 "{omimID}" }}').format(
-        omimID=escape_string(omimID))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['disease']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P492', omimID)
 
 
 def orcid_to_qs(orcid):
@@ -931,17 +955,7 @@ def orcid_to_qs(orcid):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?author where {{ ?author wdt:P496 "{orcid}" }}').format(
-        orcid=escape_string(orcid))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['author']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P496', orcid)
 
 
 def mesh_to_qs(meshid):
@@ -963,17 +977,7 @@ def mesh_to_qs(meshid):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?cmp where {{ ?cmp wdt:P486 "{meshid}" }}').format(
-        meshid=meshid)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['cmp']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P486', meshid)
 
 
 def q_to_dois(q):
@@ -1002,12 +1006,7 @@ def q_to_dois(q):
     query = SPARQL_PREFIXES + (
         """SELECT ?doi {{ wd:{q} wdt:P356 ?doi }}""").format(q=q)
 
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    results = data['results']['bindings']
+    results = lookup_bindings(query)
     dois = [result['doi']['value'] for result in results]
     return dois
 
@@ -1166,17 +1165,7 @@ def viaf_to_qs(viaf):
     True
 
     """
-    query = SPARQL_PREFIXES + (
-        'select ?author where {{ ?author wdt:P214 "{viaf}" }}').format(
-        viaf=escape_string(viaf))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['author']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P214', viaf)
 
 
 def q_to_class(q):
@@ -1512,20 +1501,7 @@ def twitter_to_qs(twitter):
     True
 
     """
-    # This query matches exact and lowercased version of username
-    query = SPARQL_PREFIXES + """SELECT DISTINCT ?item
-               WHERE {{ VALUES ?username {{ "{twitter}" "{lower}" }}
-                        ?item wdt:P2002 ?username }}""".format(
-        twitter=escape_string(twitter), lower=escape_string(twitter).lower()
-    )
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P2002', twitter)
 
 
 def github_to_qs(github):
@@ -1547,18 +1523,7 @@ def github_to_qs(github):
     True
 
     """
-    # This query only matches on exact match
-    query = SPARQL_PREFIXES + """select ?item
-               where {{ ?item wdt:P2037 "{github}" }}""".format(
-        github=escape_string(github))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P2037', github)
 
 
 def inchikey_to_qs(inchikey):
@@ -1580,18 +1545,7 @@ def inchikey_to_qs(inchikey):
     True
 
     """
-    # This query only matches on exact match
-    query = SPARQL_PREFIXES + """select ?item
-               where {{ ?item wdt:P235 "{inchikey}" }}""".format(
-        inchikey=escape_string(inchikey))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P235', inchikey)
 
 
 def cordis_to_qs(cordis):
@@ -1613,18 +1567,7 @@ def cordis_to_qs(cordis):
     True
 
     """
-    # This query only matches on exact match
-    query = SPARQL_PREFIXES + """select ?item
-               where {{ ?item wdt:P3400 "{cordis}" }}""".format(
-        cordis=escape_string(cordis))
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P3400', cordis)
 
 
 def cas_to_qs(cas):
@@ -1646,18 +1589,7 @@ def cas_to_qs(cas):
     True
 
     """
-    # This query only matches on exact match
-    query = SPARQL_PREFIXES + """select ?item
-               where {{ ?item wdt:P231 "{cas}" }}""".format(
-        cas=cas)
-
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P231', cas)
 
 
 def lipidmaps_to_qs(lmid):
@@ -1681,17 +1613,7 @@ def lipidmaps_to_qs(lmid):
     True
 
     """
-    # This query only matches on exact match
-    query = SPARQL_PREFIXES + """select ?item
-               where {{ ?item wdt:P2063 "{lmid}" }}""".format(
-        lmid=lmid)
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P2063', lmid)
 
 
 def atomic_number_to_qs(atomic_number):
@@ -1718,13 +1640,9 @@ def atomic_number_to_qs(atomic_number):
                WHERE {{ ?item wdt:P31 wd:Q11344 ; wdt:P1086 ?number .
                  FILTER (STR(?number) = "{atomic_number}") }}""".format(
         atomic_number=atomic_number)
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
 
     return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+            for item in lookup_bindings(query)]
 
 
 def atomic_symbol_to_qs(symbol):
@@ -1746,17 +1664,7 @@ def atomic_symbol_to_qs(symbol):
     True
 
     """
-    # This query only matches on exact match
-    query = SPARQL_PREFIXES + """SELECT ?item
-               WHERE {{ ?item wdt:P246 "{symbol}" }}""".format(
-        symbol=symbol)
-    url = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url, params=params, headers=HEADERS)
-    data = response.json()
-
-    return [item['item']['value'][31:]
-            for item in data['results']['bindings']]
+    return search_identifier('P246', symbol)
 
 
 def website_to_qs(url):
@@ -1785,13 +1693,8 @@ def website_to_qs(url):
         'SELECT ?work WHERE {{ ?work wdt:P856 <{url}> }}').format(
         url=url.strip())
 
-    url_ = SPARQL_ENDPOINT
-    params = {'query': query, 'format': 'json'}
-    response = http_session.get(url_, params=params, headers=HEADERS)
-    data = response.json()
-
     return [item['work']['value'][31:]
-            for item in data['results']['bindings']]
+            for item in lookup_bindings(query)]
 
 
 def random_author():

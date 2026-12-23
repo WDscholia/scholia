@@ -29,7 +29,7 @@ from ..query import (arxiv_to_qs, cas_to_qs, atomic_symbol_to_qs, doi_to_qs,
                      lipidmaps_to_qs, ror_to_qs, wikipathways_to_qs,
                      pubchem_to_qs, atomic_number_to_qs, ncbi_taxon_to_qs,
                      ncbi_gene_to_qs, uniprot_to_qs, random_work,
-                     random_podcast)
+                     random_podcast, QueryServiceError)
 from ..utils import (remove_special_characters_url, sanitize_q, string_to_list,
                      string_to_type)
 from ..wikipedia import q_to_bibliography_templates
@@ -185,6 +185,22 @@ def handle_service_unavailable(error):
 
     """
     return render_template("503.html", error=error), 503
+
+
+@main.errorhandler(QueryServiceError)
+def handle_query_service_error(error):
+    """Serve error page for 503 when SPARQL or the search fails.
+
+    Returns
+    -------
+    html : str
+        Rendered HTML for the error page.
+
+    """
+    current_app.logger.warning('%s: %s', request.path, error)
+    message = ("Wikidata is busy or not available. "
+               "Please try again later.")
+    return render_template("503.html", error=message), 503
 
 
 @main.route("/")
