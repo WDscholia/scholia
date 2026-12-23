@@ -3406,6 +3406,9 @@ def api_aspect(q):
     return response
 
 
+# First line of the queries of the API, to tell them apart at the endpoint
+API_TOOL_COMMENT = '# tool: scholia-api\n'
+
 # Panel macros of base.html, with the kind of panel and the HTTP method
 PANEL_MACROS = {
     'sparql_to_table': ('table', 'GET'),
@@ -3608,6 +3611,10 @@ def api_sparql(aspect, qid, panel):
     Clients can add additional OPTIONAL statements for specific languages
     or replace the default OPTIONAL lines if they only need one language.
 
+    The query starts with the comment ``# tool: scholia-api``, like the
+    pages mark theirs with ``# tool: scholia``, so that the operators of a
+    SPARQL endpoint can tell queries from the API apart.
+
     """
     template_name = f'{aspect}_{panel}.sparql'
     try:
@@ -3616,7 +3623,8 @@ def api_sparql(aspect, qid, panel):
     except TemplateNotFound:
         return Response(f'Template not found: {template_name}',
                         status=404, mimetype='text/plain')
-    return Response(rendered, mimetype='application/sparql-query')
+    return Response(API_TOOL_COMMENT + rendered,
+                    mimetype='application/sparql-query')
 
 
 @main.route('/sponsor/' + q_pattern)

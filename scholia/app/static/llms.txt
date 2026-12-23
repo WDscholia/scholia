@@ -79,6 +79,10 @@ The API returns the fully rendered SPARQL query as plain text. You can then
 send it to the Wikidata Query Service at https://query.wikidata.org/sparql
 (or the QLever endpoint at https://qlever.dev/api/wikidata).
 
+The query starts with the line `# tool: scholia-api`. Keep that line when
+you send the query, so the endpoint operators can see how much of their load
+comes from the API.
+
 ### Language options
 
 The API uses `languages=['en', 'mul']` by default, producing OPTIONAL

@@ -103,3 +103,13 @@ def test_api_sparql_panels_unknown(client):
     """An unknown aspect, or a page without panels, gives a 404."""
     assert client.get('/api/sparql/no-such-aspect').status_code == 404
     assert client.get('/api/sparql/Work').status_code == 404
+
+
+def test_api_sparql_tool_comment(client):
+    """A query from the API starts with the scholia-api tool comment."""
+    response = client.get('/api/sparql/chemical/Q2270/identifiers')
+    assert response.status_code == 200
+    assert response.mimetype == 'application/sparql-query'
+    query = response.get_data(as_text=True)
+    assert query.startswith('# tool: scholia-api\n')
+    assert 'wd:Q2270' in query or 'entity/Q2270' in query
