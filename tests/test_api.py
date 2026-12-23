@@ -4,6 +4,7 @@ import pytest
 
 from scholia.app import create_app
 from scholia.app import views
+from scholia.config import config
 
 
 @pytest.fixture
@@ -45,3 +46,60 @@ def test_api_aspect_invalid_qid(client):
     """Anything but a QID is not found."""
     assert client.get('/api/aspect/P31').status_code == 404
     assert client.get('/api/aspect/Q0').status_code == 404
+
+
+def test_api_sparql_panels(client):
+    """The panels of an aspect come in page order, with their details."""
+    response = client.get('/api/sparql/chemical')
+    assert response.status_code == 200
+    assert response.cache_control.max_age == 86400
+    data = response.get_json()
+    assert data['aspect'] == 'chemical'
+    assert data['query'] == '/api/sparql/chemical/<qid>/<panel>'
+    panels = {panel['panel']: panel for panel in data['panels']}
+    names = [panel['panel'] for panel in data['panels']]
+    assert names.index('structural-identifiers') < names.index('identifiers')
+    identifiers = panels['identifiers']
+    assert identifiers['method'] == 'POST'
+    assert identifiers['kind'] == 'table'
+    assert identifiers['endpoint'] == config['query-server'].get(
+        'sparql_endpoint')
+    assert identifiers['title'] == 'identifiers for this chemical'
+    assert identifiers['ask'] is None
+    assert identifiers['heading'] == 'Identifiers'
+    assert identifiers['variables'] == ['q']
+    assert panels['publications-per-year']['kind'] == 'chart'
+
+
+def test_api_sparql_panels_ask(client):
+    """Panels inside an ASK block name the ASK query."""
+    data = client.get('/api/sparql/work').get_json()
+    panels = {panel['panel']: panel for panel in data['panels']}
+    assert panels['cito-incoming']['ask'] == 'ask_work_cito.sparql'
+    assert panels['associated-images']['ask'] == 'ask_work_gallery.sparql'
+
+
+def test_api_sparql_panels_endpoint(client):
+    """A #sparql_endpoint comment in the query names the endpoint."""
+    data = client.get('/api/sparql/retraction').get_json()
+    panels = {panel['panel']: panel for panel in data['panels']}
+    assert panels['cito-incoming-chart']['endpoint'] == \
+        'https://query-scholarly.wikidata.org/sparql'
+
+
+def test_api_sparql_panels_variables(client):
+    """Queries that need more than q say which variables."""
+    data = client.get('/api/sparql/country-topic').get_json()
+    assert any('q1' in panel['variables'] for panel in data['panels'])
+
+
+def test_api_sparql_panels_index(client):
+    """Panels of an index page need no QID."""
+    data = client.get('/api/sparql/chemical-index').get_json()
+    assert all('q' not in panel['variables'] for panel in data['panels'])
+
+
+def test_api_sparql_panels_unknown(client):
+    """An unknown aspect, or a page without panels, gives a 404."""
+    assert client.get('/api/sparql/no-such-aspect').status_code == 404
+    assert client.get('/api/sparql/Work').status_code == 404

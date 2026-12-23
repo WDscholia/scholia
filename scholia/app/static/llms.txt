@@ -43,6 +43,26 @@ This returns JSON, for example:
 When `found` is false, the item could not be looked up and `aspect` is the
 fallback `topic`.
 
+### Listing the panels of an aspect
+
+To see which SPARQL queries an aspect page runs, without fetching the page:
+
+  https://scholia.toolforge.org/api/sparql/<aspect>
+
+This returns JSON with the panels in page order. For each panel:
+
+- `panel`: the name to use in /api/sparql/<aspect>/<qid>/<panel>
+- `heading`: the heading of the panel on the page
+- `title`: what the query returns, if the query says so
+- `kind`: table, chart, matrix or viewer
+- `method`: GET or POST (POST for queries too long for a URL)
+- `endpoint`: the SPARQL endpoint the query is meant for
+- `variables`: template variables the query needs, e.g. `q` for the QID
+- `ask`: the ASK query that decides whether the panel is shown, or null
+
+Pick the one panel that answers your question, instead of running all of
+them.
+
 ### The SPARQL API endpoint
 
 Scholia provides a rendered SPARQL API that eliminates the need to parse

@@ -3406,6 +3406,180 @@ def api_aspect(q):
     return response
 
 
+# Panel macros of base.html, with the kind of panel and the HTTP method
+PANEL_MACROS = {
+    'sparql_to_table': ('table', 'GET'),
+    'sparql_to_table_post': ('table', 'POST'),
+    'sparql_to_iframe': ('chart', 'GET'),
+    'sparql_to_matrix': ('matrix', 'GET'),
+    'sparql_to_pathway_viewer': ('viewer', 'GET'),
+    'sparql_to_404shortinchikey': ('table', 'GET'),
+}
+
+PANEL_PATTERN = re.compile(
+    r"\{%\s*call\s+ask_query_callback\(\s*'(?P<ask>[^']+)'\s*\)\s*%\}"
+    r"|(?P<endcall>\{%\s*endcall\s*%\})"
+    r"|\b(?P<macro>" + '|'.join(sorted(PANEL_MACROS, key=len, reverse=True))
+    + r")\(\s*'(?P<panel>[^']+)'")
+
+TITLE_PATTERN = re.compile(r'^#\s*title:\s*(.+?)\s*$', re.MULTILINE)
+
+ENDPOINT_PATTERN = re.compile(r'^#\s*sparql_endpoint\s*=\s*(\S+)',
+                              re.MULTILINE)
+
+# Template variables that a query may need
+VARIABLE_PATTERN = re.compile(
+    r'\{\{\s*(q\d*|doi|language|lexeme|p)\s*[|}]')
+
+
+def page_heading(page, panel):
+    """Return the text of the heading of a panel on an aspect page.
+
+    Parameters
+    ----------
+    page : str
+        Source of the aspect page template.
+    panel : str
+        Panel name, which is the id of its heading.
+
+    Returns
+    -------
+    heading : str or None
+        The heading text, without tags, or None if there is none.
+
+    Examples
+    --------
+    >>> page_heading('<h2 id="related">Compounds <b>alike</b></h2>',
+    ...              'related')
+    'Compounds alike'
+
+    """
+    match = re.search(r'<h[1-6][^>]*\bid="' + re.escape(panel)
+                      + r'"[^>]*>(.*?)</h[1-6]>', page, re.DOTALL)
+    if not match:
+        return None
+    return ' '.join(re.sub(r'<[^>]+>', '', match.group(1)).split()) or None
+
+
+def template_source(name):
+    """Return the source of a template, without rendering it.
+
+    Parameters
+    ----------
+    name : str
+        Template name, e.g. 'work.html'.
+
+    Returns
+    -------
+    source : str
+        The template source.
+
+    Raises
+    ------
+    jinja2.TemplateNotFound
+        If there is no such template.
+
+    """
+    env = current_app.jinja_env
+    return env.loader.get_source(env, name)[0]
+
+
+def aspect_panels(aspect):
+    """Return the SPARQL panels of an aspect page, in page order.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect, e.g. 'work' or 'chemical-class'.
+
+    Returns
+    -------
+    panels : list of dict
+        One dict for each panel, with ``panel``, ``heading`` (on the
+        page), ``title`` (the query's ``# title:`` line), ``kind`` (table,
+        chart, matrix or viewer), ``method`` (GET or POST), ``endpoint``,
+        ``variables`` (the template variables the query needs, e.g.
+        ``q``), and ``ask``, the ASK query that decides whether the panel
+        is shown, or None.
+
+    Raises
+    ------
+    jinja2.TemplateNotFound
+        If the aspect has no page template.
+
+    """
+    page = template_source(aspect + '.html')
+    default_endpoint = config['query-server'].get('sparql_endpoint')
+    panels = []
+    ask = None
+    for match in PANEL_PATTERN.finditer(page):
+        if match.group('ask'):
+            ask = f"ask_{aspect}_{match.group('ask')}.sparql"
+            continue
+        if match.group('endcall'):
+            ask = None
+            continue
+        panel = match.group('panel')
+        kind, method = PANEL_MACROS[match.group('macro')]
+        try:
+            sparql = template_source(f'{aspect}_{panel}.sparql')
+        except TemplateNotFound:
+            continue
+        title = TITLE_PATTERN.search(sparql)
+        endpoint = ENDPOINT_PATTERN.search(sparql)
+        panels.append({
+            'panel': panel,
+            'heading': page_heading(page, panel),
+            'title': title.group(1) if title else None,
+            'kind': kind,
+            'method': method,
+            'endpoint': endpoint.group(1) if endpoint else default_endpoint,
+            'variables': sorted(set(VARIABLE_PATTERN.findall(sparql))),
+            'ask': ask,
+        })
+    return panels
+
+
+@main.route('/api/sparql/<regex("[a-z][a-z0-9-]*"):aspect>')
+def api_sparql_panels(aspect):
+    """Return the SPARQL panels of an aspect as JSON.
+
+    Lets LLM agents and other clients see which queries an aspect page
+    runs, so that they can pick the one they need from
+    ``/api/sparql/<aspect>/<qid>/<panel>``, without fetching the HTML page
+    or guessing panel names.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect, e.g. 'work' or 'chemical-class'.
+
+    Returns
+    -------
+    response : flask.Response
+        JSON with ``aspect``, ``query`` (the path pattern of a panel query)
+        and ``panels`` (see `aspect_panels`), or a 404 if the aspect has no
+        SPARQL panels.
+
+    """
+    try:
+        panels = aspect_panels(aspect)
+    except TemplateNotFound:
+        panels = []
+    if not panels:
+        return Response(f'No SPARQL panels for aspect: {aspect}',
+                        status=404, mimetype='text/plain')
+    response = jsonify({
+        'aspect': aspect,
+        'query': f'/api/sparql/{aspect}/<qid>/<panel>',
+        'panels': panels,
+    })
+    # Changes only with a new version of Scholia
+    response.cache_control.public = True
+    response.cache_control.max_age = 86400
+    return response
+
+
 @main.route('/api/sparql/<aspect>/<qid>/<panel>')
 def api_sparql(aspect, qid, panel):
     """Return rendered SPARQL query for an aspect, QID, and panel.
