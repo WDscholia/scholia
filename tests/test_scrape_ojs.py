@@ -1,7 +1,11 @@
 """Test scholia scrape ojs module."""
 
 
+import pytest
+
 from scholia.scrape.ojs import scrape_paper_from_url
+
+pytestmark = pytest.mark.service('tidsskrift.dk')
 
 
 def test_scrape_paper_from_url():

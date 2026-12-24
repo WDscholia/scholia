@@ -2,12 +2,16 @@
 
 import re
 
+import pytest
+
 from scholia.config import config
 
 from scholia.query import http_session
 
 USER_AGENT = "Scholia"
 HEADERS = {"User-Agent": USER_AGENT}
+
+pytestmark = pytest.mark.service('qlever')
 
 
 def test_venue_cito():

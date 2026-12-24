@@ -1,15 +1,19 @@
 """Test scholia query module."""
 
 
+import pytest
+
 from scholia.query import doi_to_qs, q_to_class
 
 
+@pytest.mark.service('qlever')
 def test_q_to_class_organization():
     """Test for organization in class detection."""
     # Technical university
     assert 'organization' == q_to_class('Q1269766')
 
 
+@pytest.mark.service('qlever')
 def test_q_to_class_publisher():
     """Test for publisher in class detection."""
     # University publisher
@@ -19,6 +23,7 @@ def test_q_to_class_publisher():
     assert 'publisher' == q_to_class('Q2188')
 
 
+@pytest.mark.service('qlever')
 def test_q_to_class_venue():
     """Test for venue in class detection."""
     # Scientific journal
@@ -28,6 +33,7 @@ def test_q_to_class_venue():
     assert 'venue' == q_to_class('Q27611219')
 
 
+@pytest.mark.service('wikidata')
 def test_doi_to_qs():
     """Test for DOI search on Wikidata.
 
