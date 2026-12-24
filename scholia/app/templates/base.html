@@ -88,6 +88,26 @@ sparqlToShortInchiKey2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
 "#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql" );
 {%- endmacro %}
 
+{% macro sparql_to_table_shortinchikey(panel) -%}
+// {{ panel }} table, with a filter on the InChIKey of the chemical
+const {{ panel | replace("-", "") }}Observer = new IntersectionObserver({{ panel | replace("-", "") }}HandleIntersection);
+{{ panel | replace("-", "") }}Observer.observe(document.querySelector('#{{ panel }}-table'));
+function {{ panel | replace("-", "") }}HandleIntersection(entries, observer){
+  entries.forEach(entry => {
+    if (entry.intersectionRatio > 0) {
+      sparqlToDataTableShortInchiKey2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
+        `# tool: scholia
+        {% include aspect + '_' + panel + '.sparql' %}
+        `,
+        "{{ q }}",
+        "#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql"
+      );
+      {{ panel | replace("-", "") }}Observer.unobserve(entry.target);
+    }
+  });
+}
+{%- endmacro %}
+
 {% macro ask_query_callback(panel) -%}
 // {{ panel }} ask query
 askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
