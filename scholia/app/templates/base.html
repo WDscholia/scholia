@@ -557,6 +557,8 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
     UNION
     { wd:{{ q }} wdt:P644 [] . BIND("gene" AS ?aspect) }
     UNION
+    { wd:{{ q }} wdt:P1148 [] . BIND("isotope" AS ?aspect) }
+    UNION
     { wd:{{ q }} wdt:P159? / wdt:P625 [] . BIND("location" AS ?aspect) } 
     UNION 
     { [] wdt:P1416 | wdt:P108 wd:{{ q }} . BIND("organization" AS ?aspect) }
@@ -992,6 +994,7 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
       <a class="dropdown-item" href="{{ url_for('app.show_chemical_index') }}">Chemical</a>
       <a class="dropdown-item" href="{{ url_for('app.show_chemical_element_index') }}">Chemical element</a>
       <a class="dropdown-item" href="{{ url_for('app.show_chemical_class_index') }}">Chemical class</a>
+      <a class="dropdown-item" href="{{ url_for('app.show_isotope_index') }}">Isotope</a>
       <a class="dropdown-item" href="{{ url_for('app.show_lexeme_index') }}">Lexeme</a>
       <a class="dropdown-item" href="{{ url_for('app.show_ontology_index') }}">Ontology</a>
       <a class="dropdown-item" href="{{ url_for('app.show_software_index') }}">Software</a>

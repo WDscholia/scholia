@@ -1,0 +1,26 @@
+{% import 'sparql-helpers.sparql' as sparql_helpers -%}
+# title: isotopes of the same chemical element
+PREFIX target: <http://www.wikidata.org/entity/{{ q }}>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX psv: <http://www.wikidata.org/prop/statement/value/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?neutrons ?isotope ?isotopeLabel ?isotopeUrl ?halflife ?halflifeUnit ?halflifeUnitLabel WHERE {
+  target: wdt:P1086 ?protons .
+  ?isotope wdt:P1086 ?protons ;
+           wdt:P1148 ?neutrons_ .
+  BIND (xsd:integer(?neutrons_) AS ?neutrons)
+  BIND (CONCAT("../isotope/", SUBSTR(STR(?isotope), 32)) AS ?isotopeUrl)
+  {{ sparql_helpers.labels(["?isotope"], languages) }}
+  # Stable isotopes have no half-life
+  OPTIONAL {
+    ?isotope p:P2114 ?statement .
+    ?statement a wikibase:BestRank ;
+               psv:P2114 ?quantity .
+    ?quantity wikibase:quantityAmount ?halflife ;
+              wikibase:quantityUnit ?halflifeUnit .
+    {{ sparql_helpers.labels(["?halflifeUnit"], languages) }}
+  }
+}
+ORDER BY ?neutrons ?isotopeLabel

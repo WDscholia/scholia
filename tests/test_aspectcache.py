@@ -143,6 +143,8 @@ def test_classes_to_aspect_order():
         if aspect not in earlier:
             assert classes_to_aspect(classes[:1]) == aspect
     assert classes_to_aspect(['Q13442814', 'Q5']) == 'author'
+    # Stable isotope, also modelled as a chemical compound
+    assert classes_to_aspect(['Q11173', 'Q878130']) == 'isotope'
 
 
 def write_small_cache(path, codes, aspects=None):
@@ -257,6 +259,16 @@ def test_statistics_shows_aspect_cache(app, tmp_path):
     response = client.get('/statistics')
     assert response.status_code == 200
     assert 'is not available on this server' in response.get_data(as_text=True)
+
+
+def test_isotope_pages(app):
+    """Test the isotope page and its index page."""
+    client = app.test_client()
+    html = client.get('/isotope/Q840660').get_data(as_text=True)
+    for panel in ('data', 'decays-to', 'decays-from', 'isotopes',
+                  'recent-literature'):
+        assert 'id="' + panel in html
+    assert 'Q3658306' in client.get('/isotope/').get_data(as_text=True)
 
 
 def test_every_aspect_has_a_page(app):

@@ -1,0 +1,25 @@
+{% import 'sparql-helpers.sparql' as sparql_helpers -%}
+# title: isotopes that decay to this isotope
+PREFIX target: <http://www.wikidata.org/entity/{{ q }}>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+# A decay can combine several modes, e.g. beta minus decay with neutron emission
+SELECT ?isotope ?isotopeLabel ?isotopeUrl (GROUP_CONCAT(DISTINCT ?modeLabel; SEPARATOR=", ") AS ?modes) ?percentage WHERE {
+  ?statement ps:P816 target: ;
+             a wikibase:BestRank .
+  ?isotope p:P816 ?statement .
+  BIND (CONCAT("../isotope/", SUBSTR(STR(?isotope), 32)) AS ?isotopeUrl)
+  {{ sparql_helpers.labels(["?isotope"], languages) }}
+  OPTIONAL {
+    ?statement pq:P817 ?mode .
+    {{ sparql_helpers.labels(["?mode"], languages) }}
+  }
+  OPTIONAL {
+    ?statement pq:P1107 ?proportion .
+    BIND (100 * ?proportion AS ?percentage)
+  }
+}
+GROUP BY ?statement ?isotope ?isotopeLabel ?isotopeUrl ?percentage
+ORDER BY DESC(?percentage)
