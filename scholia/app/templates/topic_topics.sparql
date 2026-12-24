@@ -10,7 +10,7 @@ SELECT ?count (CONCAT("/topics/{{ q }},", SUBSTR(STR(?topic), 32)) AS ?countUrl)
   {
     SELECT (COUNT(?work) AS ?count) ?topic (SAMPLE(?work) AS ?example_work) WHERE {
       # Find works for the specific queried topic
-      ?work wdt:P921/(wdt:P31*/wdt:P279* | wdt:P361+ | wdt:P1269+) target: .
+      ?work wdt:P921/(wdt:P279* | wdt:P31/wdt:P279* | wdt:P361+ | wdt:P1269+) target: .
       # Find co-occuring topics
       ?work wdt:P921 ?topic .
       # Avoid listing the queried topic
