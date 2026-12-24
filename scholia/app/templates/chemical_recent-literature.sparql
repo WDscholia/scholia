@@ -25,7 +25,7 @@ SELECT ?date ?work ?workLabel ?type ?via ?topics WHERE {
           }
           UNION {
             ?work wdt:P921 ?topic .
-            ?topic (wdt:P31*/wdt:P279*) target: .
+            ?topic (wdt:P279* | wdt:P31/wdt:P279*) target: .
             BIND ("subclass" AS ?via) .
             FILTER (?topic != target:)
           }
