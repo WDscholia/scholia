@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "wikiproject-index" %}
 {% block title %}WikiProject - Scholia{% endblock %}
@@ -19,5 +20,6 @@ WikiProjects by number of items. Items are either <a href="https://www.wikidata.
 
 <table class="table table-hover" id="most-used-table"></table>
 
+{{ examples.example_section(aspect_examples('wikiproject')) }}
 
 {% endblock %}

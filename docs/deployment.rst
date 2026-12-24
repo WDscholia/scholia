@@ -57,9 +57,36 @@ The sections are:
 ``[aspects]``
     The aspects the instance shows, or ``all``.
 
+``[landing-page]``
+    The examples on the front page: how many ``profiles``, ``combinations``
+    and ``redirects`` to show, and the ``aspects`` to take them from first,
+    see `Examples on the landing pages`_.
+
 ``[aspect-cache]``
     The cache file, see `Aspect cache`_. On Toolforge use an absolute
     path, so that the web service and the cache job use the same file.
+
+Examples on the landing pages
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Each aspect has its own examples, in a JSON file in
+``scholia/app/examples/``, such as ``chemical-class.json``. The landing
+page of the aspect shows all of them. See ``scholia/examples.py`` for the
+format. After a change, restart the web application.
+
+The front page shows some examples of each aspect. The aspects take turns:
+first the first example of each aspect, then the second of each, and so on.
+So put the best examples first in each file. The ``[landing-page]`` section
+of ``scholia.ini`` sets the numbers, and which aspects go first. The other
+aspects follow in alphabetical order:
+
+.. code-block:: ini
+
+    [landing-page]
+    aspects = chemical, chemical-class, chemical-element
+    profiles = 6
+    combinations = 4
+    redirects = 6
 
 Toolforge
 ~~~~~~~~~

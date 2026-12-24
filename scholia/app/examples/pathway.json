@@ -1,0 +1,37 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/pathway/Q30225516",
+          "label": "Aryl Hydrocarbon Receptor Pathway",
+          "text": "A pathway from WikiPathways."
+        },
+        {
+          "link": "/pathway/Q30225468",
+          "label": "TNF related weak inducer of apoptosis (TWEAK) Signaling Pathway",
+          "text": "A pathway from WikiPathways."
+        },
+        {
+          "link": "/pathway/Q50294491",
+          "label": "Acetyl-CoA + H2O + Oxaloacetate => Citrate + CoA",
+          "text": "A pathway from Reactome."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/wikipathways/WP111",
+          "label": "wikipathways/WP111",
+          "text": "Lookup WikiPathways identifier WP111, <i>Electron Transport Chain (OXPHOS system in mitochondria)</i>"
+        }
+      ]
+    }
+  ]
+}

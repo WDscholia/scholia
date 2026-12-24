@@ -1,0 +1,125 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/venue/Q1981225",
+          "label": "NeuroImage",
+          "text": "View information about a venue, e.g., a scientific journal or scientific conference. Here, the <em>NeuroImage</em> journal, its recently published papers, authors, topics, citation pattern, etc."
+        },
+        {
+          "link": "/venue/Q4775205",
+          "label": "Antiquity"
+        },
+        {
+          "link": "/venue/Q752075",
+          "label": "Astronomy and Astrophysics"
+        },
+        {
+          "link": "/venue/Q757509",
+          "label": "Atmospheric Chemistry and Physics"
+        },
+        {
+          "link": "/venue/Q2000008",
+          "label": "eLife"
+        },
+        {
+          "link": "/venue/Q15756118",
+          "label": "Indoor Air"
+        },
+        {
+          "link": "/venue/Q15749959",
+          "label": "International Journal for Equity in Health"
+        },
+        {
+          "link": "/venue/Q15749949",
+          "label": "International Gambling Studies"
+        },
+        {
+          "link": "/venue/Q6294930",
+          "label": "Journal of Cheminformatics"
+        },
+        {
+          "link": "/venue/Q10310912",
+          "label": "Journal of Climate"
+        },
+        {
+          "link": "/venue/Q1247946",
+          "label": "Journal of Personality and Social Psychology"
+        },
+        {
+          "link": "/venue/Q15761931",
+          "label": "Journal of Sports Sciences"
+        },
+        {
+          "link": "/venue/Q1251128",
+          "label": "Journal of Virology"
+        },
+        {
+          "link": "/venue/Q15757263",
+          "label": "Marine Policy"
+        },
+        {
+          "link": "/venue/Q7070485",
+          "label": "Nutrients"
+        },
+        {
+          "link": "/venue/Q15763433",
+          "label": "Reading and Writing"
+        },
+        {
+          "link": "/venue/Q20895800",
+          "label": "Research Ideas and Outcomes"
+        },
+        {
+          "link": "/venue/Q166544",
+          "label": "Science, Technology & Human Values"
+        },
+        {
+          "link": "/venue/Q3478643",
+          "label": "Sensors"
+        },
+        {
+          "link": "/venue/Q15813953",
+          "label": "Sustainability"
+        },
+        {
+          "link": "/venue/Q219980",
+          "label": "ZooKeys"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Multiple venues",
+      "examples": [
+        {
+          "link": "/venues/Q15751424,Q15757725,Q15751497",
+          "label": "Annals of Tourism Research, Journal of Sustainable Tourism, and Tourism Management"
+        },
+        {
+          "link": "/venues/Q15755805,Q15757650",
+          "label": "Biogeosciences and Biogeochemistry"
+        },
+        {
+          "link": "/venues/Q1981225,Q5936947",
+          "label": "NeuroImage and Human Brain Mapping"
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirects",
+      "intro": "If you know the identifier, then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/issn/2050-084X",
+          "label": "issn/2050-084X",
+          "text": "Look up by ISSN. This will identify the eLife journal."
+        }
+      ]
+    }
+  ]
+}

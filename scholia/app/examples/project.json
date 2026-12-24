@@ -1,0 +1,58 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Individual Projects",
+      "examples": [
+        {
+          "link": "/project/Q27990087",
+          "label": "eNanoMapper",
+          "text": "View information about the eNanoMapper project."
+        },
+        {
+          "link": "/project/Q52268104",
+          "label": "AMYTOX",
+          "text": "View information about the ERC Advanced Grant Amyloid fibril cytotoxicity: new insights from novel approaches (AMYTOX)."
+        },
+        {
+          "link": "/project/Q54514942",
+          "label": "MAPAWAMO",
+          "text": "View information about the Mapping visual cortical regions in awake, behaving monkey using functional MRI (MAPAWAMO) project."
+        },
+        {
+          "link": "/project/Q54826536",
+          "label": "Measuring with no tape",
+          "text": "View information about the ERC Starting Grant Measuring with no tape."
+        },
+        {
+          "link": "/project/Q55089213",
+          "label": "High-Definition Tomography",
+          "text": "View information about the ERC Advanced Grant High-Definition Tomography."
+        }
+      ]
+    },
+    {
+      "kind": "profile",
+      "title": "Clusters",
+      "examples": [
+        {
+          "link": "/project/Q27949537",
+          "label": "EU NanoSafety Cluster",
+          "text": "A long running European Commission funded cluster of research projects that are working together."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/cordis/310584",
+          "label": "cordis/310584",
+          "text": "Lookup CORDIS 310584. This will identify NANoREG and redirect to its Scholia page."
+        }
+      ]
+    }
+  ]
+}

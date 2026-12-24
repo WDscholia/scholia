@@ -34,6 +34,7 @@ from ..utils import (remove_special_characters_url, sanitize_q, string_to_list,
                      string_to_type)
 from ..wikipedia import q_to_bibliography_templates
 from ..config import config
+from ..examples import aspect_examples, front_page_examples
 from scholia import __version__
 from ..aspects import FALLBACK_ASPECT, navbar_menus, normalize_aspect
 
@@ -210,6 +211,19 @@ def inject_js_config():
 
 
 @main.context_processor
+def inject_examples():
+    """Return the function to get the examples of an aspect for injection.
+
+    Returns
+    -------
+    context : dict
+        The function `aspect_examples`, for the landing pages of the aspects.
+
+    """
+    return dict(aspect_examples=aspect_examples)
+
+
+@main.context_processor
 def inject_aspects():
     """Return aspect information for injection in templates.
 
@@ -288,7 +302,9 @@ def index():
     ep = config['query-server'].get('sparql_endpoint')
     editurl = config['query-server'].get('sparql_editurl')
     embedurl = config['query-server'].get('sparql_embedurl')
-    return render_template('index.html', sparql_endpoint=ep,
+    return render_template('index.html',
+                           examples_by_kind=front_page_examples(),
+                           sparql_endpoint=ep,
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 
 

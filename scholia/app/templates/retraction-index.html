@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "retraction-index" %}
 {% block title %}Retractions - Scholia{% endblock %}
@@ -40,6 +41,8 @@
 <h2 id="statements-with-retracted-references">Wikidata statements citing retracted references</h2>
 
 <table class="table table-hover" id="statements-with-retracted-references-table"></table>
+
+{{ examples.example_section(aspect_examples('retraction')) }}
 
 {% endblock %}
 

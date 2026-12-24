@@ -1,0 +1,90 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/country/Q414",
+          "label": "Argentina"
+        },
+        {
+          "link": "/country/Q408",
+          "label": "Australia"
+        },
+        {
+          "link": "/country/Q16",
+          "label": "Canada"
+        },
+        {
+          "link": "/country/Q35",
+          "label": "Denmark"
+        },
+        {
+          "link": "/country/Q668",
+          "label": "India"
+        },
+        {
+          "link": "/country/Q1033",
+          "label": "Nigeria"
+        },
+        {
+          "link": "/country/Q159",
+          "label": "Russia"
+        },
+        {
+          "link": "/country/Q884",
+          "label": "South Korea"
+        },
+        {
+          "link": "/country/Q924",
+          "label": "Tanzania"
+        },
+        {
+          "link": "/country/Q55",
+          "label": "The Netherlands"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Multiple countries",
+      "examples": [
+        {
+          "link": "/countries/Q114,Q258,Q1036,Q954,Q1013,Q963,Q1030,Q953",
+          "label": "Southern and Eastern African countries"
+        },
+        {
+          "link": "/countries/Q35,Q20,Q189,Q33,Q34",
+          "label": "Nordics"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Subaspects",
+      "examples": [
+        {
+          "link": "/country/Q35/topic/Q903809",
+          "label": "Denmark and fMRI"
+        },
+        {
+          "link": "/country/Q35/topic/Q2539",
+          "label": "Denmark and machine learning"
+        },
+        {
+          "link": "/country/Q33/topic/Q2539",
+          "label": "Finland and machine learning"
+        },
+        {
+          "link": "/country/Q142/topic/Q202864",
+          "label": "France and Zika virus"
+        },
+        {
+          "link": "/country/Q30/topic/Q903809",
+          "label": "United States and fMRI"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/publisher/Q233358",
+          "label": "Public Library of Science",
+          "text": "View information about a publisher, here <em>Public Library of Science</em>, with, e.g., the journals it publishes."
+        },
+        {
+          "link": "/publisher/Q127992",
+          "label": "Association for Computing Machinery"
+        },
+        {
+          "link": "/publisher/Q1619253",
+          "label": "Hindawi"
+        },
+        {
+          "link": "/publisher/Q746413",
+          "label": "Elsevier"
+        },
+        {
+          "link": "/publisher/Q73820",
+          "label": "MIT Press"
+        },
+        {
+          "link": "/publisher/Q3437386",
+          "label": "Museum Tusculanums Press"
+        },
+        {
+          "link": "/publisher/Q180419",
+          "label": "Nature Publishing Group"
+        },
+        {
+          "link": "/publisher/Q463494",
+          "label": "BioMed Central"
+        },
+        {
+          "link": "/publisher/Q131566",
+          "label": "Institute of Electrical and Electronics Engineers"
+        },
+        {
+          "link": "/publisher/Q247556",
+          "label": "American Chemical Society"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% block title %}Disease - Scholia{% endblock %}
 
@@ -7,59 +8,7 @@
 <h1><a href="../topic/Q12136">Diseases</a></h1>
 
 <div class="container">
-
-    <h2>Examples</h2>
-
-    <div class="card-deck mb-3">
-	<div class="card mb-4 box-shadow">
-
-            <div class="card-header">
-		<h4 class="my-0 font-weight-normal">Single items</h4>
-            </div>
-            <div class="card-body">
-		<dl>
-		    <dt><a href="Q41112">Schizophrenia</a></dt>
-		    <dd>
-			A mental disorder characterized by continuous or relapsing episodes of psychosis.
-		    </dd>
-
-		    <dt><a href="Q431643">Microcephaly</a></dt>
-		    <dd>
-			A medical condition involving a smaller-than-normal head.
-		    </dd>
-
-		    <dt><a href="Q917357">Rett syndrome</a></dt>
-		    <dd>
-			A genetic disorder that typically becomes apparent after 6–18 months of age and almost exclusively in females.
-		    </dd>
-
-		    <dt><a href="Q8071861">Zika fever</a></dt>
-		    <dd>
-			An infectious disease caused by the Zika virus.
-		    </dd>
-
-		    <dt><a href="Q10863074">Fatty liver disease</a></dt>
-		    <dd>
-			A condition where excess fat builds up in the liver.
-		    </dd>
-		</dl>
-            </div>
-
-	</div>
-
-     <div class="card mb-4 box-shadow">
-	    <div class="card-header">
-		    <h4 class="my-0 font-weight-normal">Redirecting</h4>
-	    </div>
-	    <div class="card-body">
-		<p>If you know the identifier, then Scholia can make a lookup based on the identifier:</p>
-
-		<dl>
-		    <dt><a href="../omim/137580">omim/137580</a></dt>
-		    <dd>Look up OMIM ID 137580. This will redirect to Tourette syndrome.</dd>
-		</dl>
-	    </div>
-    </div>
+{{ examples.example_section(aspect_examples('disease')) }}
 </div>
 
 {% endblock %}

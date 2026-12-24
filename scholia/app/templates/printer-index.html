@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "printer-index" %}
 {% block title %}Printer - Scholia{% endblock %}
@@ -28,6 +29,6 @@
     <iframe class="embed-responsive-item" id="map-iframe"></iframe>
 </div>
 
-
+{{ examples.example_section(aspect_examples('printer')) }}
 
 {% endblock %}

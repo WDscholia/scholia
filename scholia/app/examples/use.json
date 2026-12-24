@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Software",
+      "examples": [
+        {
+          "link": "/use/Q5140318",
+          "label": "CodonCode Aligner"
+        },
+        {
+          "link": "/use/Q1635410",
+          "label": "NLTK"
+        },
+        {
+          "link": "/use/Q32998961",
+          "label": "Stanford CoreNLP"
+        },
+        {
+          "link": "/use/Q1204300",
+          "label": "STATA"
+        },
+        {
+          "link": "/use/Q41566485",
+          "label": "SPM",
+          "text": "(statistical parametric mapping)"
+        }
+      ]
+    },
+    {
+      "kind": "profile",
+      "title": "Datasets",
+      "examples": [
+        {
+          "link": "/use/Q17069496",
+          "label": "MNIST"
+        },
+        {
+          "link": "/use/Q24901201",
+          "label": "ImageNet"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Combinations",
+      "examples": [
+        {
+          "link": "/organization/Q319078/use/Q326489",
+          "label": "University of Melbourne and ggplot2",
+          "text": "Explore what people affiliated with this institution have published using this open-source data visualization software."
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "ontology-index" %}
 {% block title %}Ontology - Scholia{% endblock %}
@@ -13,15 +14,7 @@
 
 <h1><a href="../topic/Q324254">Ontologies</a></h1>
 
-<h2>Examples</h2>
-
-<ul>
-  <li><a href="Q135085">Gene Ontology</a></li>
-  <li><a href="Q1389366">Friends of a Friend (FOAF)</a></li>
-  <li><a href="Q902623">Ontology of Chemical Entities of Biological Interest (ChEBI)</a></li>
-  <li><a href="Q55118620">Software Ontology</a></li>
-</ul>
-
+{{ examples.example_section(aspect_examples('ontology')) }}
 
 <h2>Overview</h2>
 
