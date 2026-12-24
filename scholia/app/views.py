@@ -2727,6 +2727,45 @@ def show_chemical_element_index():
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 
 
+@main.route('/isotope/' + q_pattern)
+def show_isotope(q):
+    """Return html render page for specific isotope.
+
+    Parameters
+    ----------
+    q : str
+        Wikidata item identifier.
+
+    Returns
+    -------
+    html : str
+        Rendered HTML.
+
+    """
+    ep = config['query-server'].get('sparql_endpoint')
+    editurl = config['query-server'].get('sparql_editurl')
+    embedurl = config['query-server'].get('sparql_embedurl')
+    return render_template('isotope.html', q=q, sparql_endpoint=ep,
+                           sparql_editURL=editurl, sparql_embedURL=embedurl)
+
+
+@main.route('/isotope/')
+def show_isotope_index():
+    """Return rendered HTML index page for isotope.
+
+    Returns
+    -------
+    html : str
+        Rendered HTML index page for isotope.
+
+    """
+    ep = config['query-server'].get('sparql_endpoint')
+    editurl = config['query-server'].get('sparql_editurl')
+    embedurl = config['query-server'].get('sparql_embedurl')
+    return render_template('isotope-index.html', sparql_endpoint=ep,
+                           sparql_editURL=editurl, sparql_embedURL=embedurl)
+
+
 @main.route('/chemical-class/' + q_pattern)
 def show_chemical_class(q):
     """Return html render page for a specific class of chemicals.
