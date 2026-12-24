@@ -74,6 +74,17 @@ which give `tox` errors are not directly merged:
 
     tox
 
+Some tests need an online service, such as Wikidata or QLever, and fail when that service is down.
+To run only the tests that need no online service, or only those for one service:
+
+.. code:: shell
+
+    tox -e py313 -- --service offline
+    tox -e py313 -- --service wikidata
+
+A new test that needs an online service must be marked with ``@pytest.mark.service('...')``,
+or, if it is a doctest, be listed in ``conftest.py``. That file also has the names of the services.
+
 The style is checked with `flake8`. Also follow the commit message recommendations, 
 cf. `Writing good commit messages <https://github.com/erlang/otp/wiki/writing-good-commit-messages>`_.
 

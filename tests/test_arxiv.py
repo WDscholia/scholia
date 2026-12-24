@@ -1,7 +1,11 @@
 """Test scholia arxiv module."""
 
 
+import pytest
+
 from scholia.arxiv import get_metadata
+
+pytestmark = pytest.mark.service('arxiv')
 
 
 def test_get_metadata():

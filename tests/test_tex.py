@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from six import text_type, u
 
 from scholia.tex import (
@@ -966,6 +968,7 @@ def test_extract_dois_from_aux_string():
     assert dois == ['10.1186/S13321-016-0161-3']
 
 
+@pytest.mark.service('wikidata')
 def test_entity_to_bibtex_entry():
     """Text entity_to_bibtex_entry."""
     entity = json.loads(WORK_ENTITY_JSON)

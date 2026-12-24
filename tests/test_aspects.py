@@ -56,8 +56,11 @@ def client():
     return app.test_client()
 
 
-def test_enabled_aspects_are_served(client):
+def test_enabled_aspects_are_served(client, monkeypatch):
     """Test that the pages of enabled aspects are served."""
+    # The chemical pages look up the SMILES in Wikidata
+    monkeypatch.setattr('scholia.app.views.wb_get_rest_entity',
+                        lambda q: {'statements': {}})
     for path in ['/', '/chemical/', '/chemical-class/', '/topic/',
                  '/chemical/Q2270', '/chemical-class/Q11173', '/topic/Q2270']:
         assert client.get(path).status_code == 200, path

@@ -1,7 +1,11 @@
 """Test scholia text module."""
 
 
+import pytest
+
 from scholia.text import load_text_to_topic_q_text
+
+pytestmark = pytest.mark.service('qlever')
 
 
 def test_text_to_topic_q_text():
