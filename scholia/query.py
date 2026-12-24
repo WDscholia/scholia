@@ -89,6 +89,15 @@ class InitialDelayRetry(Retry):
         super().__init__(*args, **kwargs)
         self.initial_delay = initial_delay
 
+    def new(self, **kwargs):
+        """Return a copy that keeps the initial delay.
+
+        urllib3 makes such a copy after each failed request, and only passes
+        on its own arguments.
+        """
+        kwargs.setdefault('initial_delay', self.initial_delay)
+        return super().new(**kwargs)
+
     def get_backoff_time(self):
         """Return the backoff time for the next retry.
 

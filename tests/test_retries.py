@@ -12,6 +12,8 @@ from threading import Thread
 
 import pytest
 
+from urllib3 import HTTPResponse
+
 from scholia import api, query
 from scholia.config import config
 
@@ -67,6 +69,16 @@ def test_web():
     from scholia.app import create_app
     create_app(text_to_topic_q_text_enabled=False)
     assert retries() == [config['requests'].getint('web_retries')] * 4
+
+
+def test_waits():
+    """Test the seconds to wait before each retry, without Retry-After."""
+    retry = query.http_session.get_adapter('https://x').max_retries
+    waits = []
+    for _ in range(3):
+        retry = retry.increment('GET', '/', response=HTTPResponse(status=429))
+        waits.append(retry.get_backoff_time())
+    assert waits == [5, 5, 10]
 
 
 @pytest.mark.parametrize('session', SESSIONS)
