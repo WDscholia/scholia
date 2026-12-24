@@ -167,6 +167,28 @@ line of ``app.py`` to:
 
     app = create_app()
 
+Replicas
+^^^^^^^^
+
+By default, one copy of the web service runs. With ``--replicas``, several
+copies share the requests, so more requests are handled at the same time.
+To change the number for a running web service, create the job again. The
+site is down until the new job runs:
+
+.. code-block:: sh
+
+    $ toolforge jobs show webservice    # note the current options
+    $ toolforge jobs delete webservice
+    $ toolforge jobs run --webservice --image python3.13 --mem 2Gi \
+        --replicas 2
+
+Each copy reserves the full ``--mem``, so two copies of ``2Gi`` take 4 GiB
+of the tool's quota. ``toolforge jobs quota`` shows what is left. Keep some
+of it free for the aspect cache job, see `Refreshing the cache`_.
+
+More copies do not help when pages are slow because the SPARQL endpoint
+limits the number of requests (HTTP 429).
+
 Memory
 ^^^^^^
 
