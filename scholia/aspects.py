@@ -42,7 +42,8 @@ ASPECT_ALIASES = {
 }
 
 # Navigation bar: (menu label, HTML id, [(item label, aspect), ...]).
-# A menu with more than one item is a dropdown.
+# A menu with more than one item is a dropdown. All instances share this
+# hierarchy; an instance leaves out the aspects that it does not show.
 NAVBAR_MENUS = [
     ('Author', 'authorDropdown', [('Author', 'author')]),
     ('Work', 'workDropdown', [
@@ -50,8 +51,6 @@ NAVBAR_MENUS = [
         ('Venue', 'venue'),
         ('Series', 'series'),
         ('Catalogue', 'catalogue'),
-        ('Publisher', 'publisher'),
-        ('Printer', 'printer'),
     ]),
     ('Organization', 'organisationDropdown', [
         ('Organization', 'organization'),
@@ -80,13 +79,15 @@ NAVBAR_MENUS = [
         ('Gene', 'gene'),
         ('Protein', 'protein'),
         ('Pathway', 'pathway'),
-        ('Chemical', 'chemical'),
-        ('Chemical element', 'chemical-element'),
-        ('Chemical class', 'chemical-class'),
         ('Lexeme', 'lexeme'),
         ('Ontology', 'ontology'),
         ('Software', 'software'),
         ('Use', 'use'),
+    ]),
+    ('Chemistry', 'chemistryDropdown', [
+        ('Chemical', 'chemical'),
+        ('Chemical element', 'chemical-element'),
+        ('Chemical class', 'chemical-class'),
     ]),
 ]
 

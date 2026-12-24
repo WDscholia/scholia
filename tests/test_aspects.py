@@ -2,7 +2,7 @@
 
 import pytest
 
-from scholia.aspects import (navbar_menus, normalize_aspect,
+from scholia.aspects import (NAVBAR_MENUS, navbar_menus, normalize_aspect,
                                  parse_enabled_aspects)
 
 
@@ -31,13 +31,18 @@ def test_normalize_aspect():
 
 def test_navbar_menus():
     """Test that the navigation bar only lists enabled aspects."""
-    assert len(navbar_menus(None)) == 8
+    assert len(navbar_menus(None)) == 9
 
     menus = navbar_menus(parse_enabled_aspects('chemical, chemical-class'))
-    assert [menu['label'] for menu in menus] == ['Topic']
-    assert [item['endpoint'] for item in menus[0]['items']] == [
-        'app.show_topic_index', 'app.show_chemical_index',
-        'app.show_chemical_class_index']
+    assert [menu['label'] for menu in menus] == ['Topic', 'Chemistry']
+    assert [item['endpoint'] for item in menus[1]['items']] == [
+        'app.show_chemical_index', 'app.show_chemical_class_index']
+
+
+def test_navbar_hierarchy():
+    """Test that each aspect is in one menu only."""
+    aspects = [aspect for _, _, items in NAVBAR_MENUS for _, aspect in items]
+    assert len(aspects) == len(set(aspects))
 
 
 @pytest.fixture
