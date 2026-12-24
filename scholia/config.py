@@ -30,6 +30,10 @@ stats_url = https://qlever.dev/api/wikidata?cmd=stats
 [requests]
 # Wikimedia's rate limits are stricter without a full URL or an email address
 user_agent = Scholia/0.3 (https://scholia.toolforge.org/)
+# Number of retries after a rate limit (HTTP 429) or a temporary server error:
+# on the command line, and in the web app, where a visitor is waiting
+cli_retries = 3
+web_retries = 0
 
 [aspect-cache]
 # Aspect of each Wikidata item, built by `scholia refresh-aspect-cache`.

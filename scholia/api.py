@@ -29,10 +29,9 @@ import time
 from typing import Optional
 
 import requests
-from requests.adapters import HTTPAdapter
 
 from .config import config
-from .query import InitialDelayRetry
+from .query import mount_retry_adapter
 
 
 USER_AGENT = config['requests'].get('user_agent')
@@ -44,15 +43,8 @@ HEADERS = {'User-Agent': USER_AGENT}
 # which exhausts file descriptors under load (OSError: [Errno 24]).
 _shared_session = requests.Session()
 _shared_session.headers.update(HEADERS)
-_retry = InitialDelayRetry(
-    total=5, backoff_factor=2.5, status_forcelist=(429, 502, 503, 504),
-    allowed_methods=frozenset(['GET', 'POST']),
-    respect_retry_after_header=True, raise_on_status=False,
-    initial_delay=5)
-_adapter = HTTPAdapter(max_retries=_retry, pool_connections=10,
-                       pool_maxsize=20, pool_block=True)
-_shared_session.mount('https://', _adapter)
-_shared_session.mount('http://', _adapter)
+mount_retry_adapter(_shared_session, pool_connections=10, pool_maxsize=20,
+                    pool_block=True)
 
 # Must be indexed from zero
 MONTH_NUMBER_TO_MONTH = {

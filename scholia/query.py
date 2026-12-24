@@ -117,19 +117,62 @@ USER_AGENT = config['requests'].get('user_agent')
 
 HEADERS = {'User-Agent': USER_AGENT}
 
+
+def _make_retry(total):
+    """Return the retry strategy with this maximum number of retries."""
+    return InitialDelayRetry(
+        total=total, backoff_factor=2.5, status_forcelist=(429, 502, 503, 504),
+        allowed_methods=frozenset(['GET', 'POST']),
+        respect_retry_after_header=True, raise_on_status=False,
+        initial_delay=5)
+
+
+_retry = _make_retry(config['requests'].getint('cli_retries'))
+_retry_adapters = []
+
+
+def mount_retry_adapter(session, **kwargs):
+    """Let a session retry, with the number of retries of `set_retries`.
+
+    Parameters
+    ----------
+    session : requests.Session
+        Session to change.
+    **kwargs
+        Further arguments for `requests.adapters.HTTPAdapter`.
+
+    """
+    adapter = HTTPAdapter(max_retries=_retry, **kwargs)
+    _retry_adapters.append(adapter)
+    session.mount('https://', adapter)
+    session.mount('http://', adapter)
+
+
+def set_retries(total):
+    """Set the number of retries of the shared sessions in this process.
+
+    The default is `cli_retries` of the configuration. The web app sets it to
+    `web_retries`.
+
+    Parameters
+    ----------
+    total : int
+        Maximum number of retries of a request. 0 disables retries.
+
+    """
+    global _retry
+    _retry = _make_retry(total)
+    for adapter in _retry_adapters:
+        adapter.max_retries = _retry
+
+
 # Shared session that retries with backoff when the SPARQL endpoint
 # rate-limits (HTTP 429) or is temporarily unavailable. The Retry-After
 # header is considered
 # also coveres 502 bad gateway, 503 service unavailable,
 # 504 Gateway timeout
-_retry = InitialDelayRetry(
-    total=5, backoff_factor=2.5, status_forcelist=(429, 502, 503, 504),
-    allowed_methods=frozenset(['GET', 'POST']),
-    respect_retry_after_header=True, raise_on_status=False,
-    initial_delay=5)
 http_session = requests.Session()
-http_session.mount('https://', HTTPAdapter(max_retries=_retry))
-http_session.mount('http://', HTTPAdapter(max_retries=_retry))
+mount_retry_adapter(http_session)
 
 # Session for lookups of single items. It does not retry by itself: a visitor
 # is waiting, and waiting for a rate limit would keep a web worker busy.

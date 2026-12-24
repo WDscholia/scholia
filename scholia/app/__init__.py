@@ -8,6 +8,8 @@ from flask_bootstrap import Bootstrap, StaticCDN
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from ..aspectcache import AspectLookup
+from ..config import config
+from ..query import set_retries
 from ..text import TextToTopicQText
 
 
@@ -59,5 +61,9 @@ def create_app(text_to_topic_q_text_enabled=True, third_parties_enabled=False):
 
     # Aspect of each Wikidata item, for redirects from /<q>
     app.aspect_lookup = AspectLookup()
+
+    # Last, so that loading the topic labels above can still retry: no
+    # visitor is waiting for that
+    set_retries(config['requests'].getint('web_retries'))
 
     return app
