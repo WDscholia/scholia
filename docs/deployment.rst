@@ -57,7 +57,7 @@ The sections are:
 ``[aspects]``
     The aspects the instance shows, or ``all``. The topic aspect always
     works, because items of other aspects are shown as a topic. The front
-    page only shows it if it is listed.
+    page and the menu bar only show it if it is listed.
 
 ``[landing-page]``
     The examples on the front page: how many ``profiles``, ``combinations``

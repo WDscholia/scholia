@@ -120,8 +120,8 @@ def test_front_page_only_shows_enabled_aspects(client):
 
 @pytest.mark.parametrize('enabled, shown', [
     ('chemical', False), ('chemical, topic', True), ('all', True)])
-def test_front_page_shows_topic_only_if_listed(enabled, shown):
-    """Test that topic works as fallback without being on the front page."""
+def test_topic_is_shown_only_if_listed(enabled, shown):
+    """Test that topic works as fallback without being advertised."""
     pytest.importorskip('flask_bootstrap')
     from scholia.app import create_app
     client = create_app(text_to_topic_q_text_enabled=False,
@@ -130,6 +130,9 @@ def test_front_page_shows_topic_only_if_listed(enabled, shown):
     assert ('<a href="topic/">topics</a>' in html) == shown
     assert ('href="/topic/Q84263196"' in html) == shown
     assert ('href="/topics/' in html) == (enabled == 'chemical, topic')
+    navbar = html[html.index('<nav '):html.index('</nav>')]
+    assert ('href="/topic/"' in navbar) == shown
+    assert 'href="/chemical/"' in navbar
     assert client.get('/topic/Q2270').status_code == 200
 
 

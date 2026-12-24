@@ -32,9 +32,9 @@ def create_app(text_to_topic_q_text_enabled=True, third_parties_enabled=False,
         Due to privacy reason this is disabled by default [default: false].
     enabled_aspects : str or iterable of str, optional
         Aspects to show, e.g., 'chemical, chemical-class', or 'all'. The
-        topic aspect is always enabled, but the front page only shows it if
-        it is listed. If not given, the 'enabled' option of the [aspects]
-        section in scholia.ini is used [default: all].
+        topic aspect is always enabled, but the front page and the menu bar
+        only show it if it is listed. If not given, the 'enabled' option of
+        the [aspects] section in scholia.ini is used [default: all].
 
     Returns
     -------

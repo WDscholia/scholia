@@ -143,8 +143,21 @@ def is_aspect_enabled(aspect):
     return enabled is None or aspect is None or aspect in enabled
 
 
+def listed_aspects():
+    """Return the aspects to show on the front page and in the menu bar.
+
+    Returns
+    -------
+    listed : frozenset of str or None
+        The enabled aspects, but with the topic aspect only if the
+        configuration lists it, or None if all aspects are enabled.
+
+    """
+    return getattr(current_app, 'listed_aspects', None)
+
+
 def is_aspect_listed(aspect):
-    """Test whether the front page may show an aspect.
+    """Test whether the front page and the menu bar may show an aspect.
 
     This differs from `is_aspect_enabled` for the topic aspect only: that is
     always enabled, but may be just the fallback for other aspects.
@@ -161,7 +174,7 @@ def is_aspect_listed(aspect):
         it is not an aspect that can be switched off.
 
     """
-    listed = getattr(current_app, 'listed_aspects', None)
+    listed = listed_aspects()
     aspect = normalize_aspect(aspect)
     return listed is None or aspect is None or aspect in listed
 
@@ -256,12 +269,12 @@ def inject_aspects():
     -------
     context : dict
         The functions `aspect_enabled` and `aspect_listed`, and the
-        navigation bar menus for the enabled aspects.
+        navigation bar menus for the listed aspects.
 
     """
     return dict(aspect_enabled=is_aspect_enabled,
                 aspect_listed=is_aspect_listed,
-                navbar_menus=navbar_menus(enabled_aspects()))
+                navbar_menus=navbar_menus(listed_aspects()))
 
 
 @main.before_request

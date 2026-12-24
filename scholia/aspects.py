@@ -8,7 +8,8 @@ scholia.ini, for example::
 
 The default, ``all``, enables every aspect. The topic aspect is always
 enabled, because items of a disabled aspect are shown as a topic. If it is
-not listed, it is only that fallback: the front page does not show it.
+not listed, it is only that fallback: the front page and the menu bar do not
+show it.
 
 """
 
