@@ -15,7 +15,7 @@ SELECT ?count ?short_name ?venue ?venueLabel (CONCAT("/venue/", SUBSTR(STR(?venu
       UNION {
         ?work wdt:P921/wdt:P1269+ target: .
       }
-      ?work wdt:P1433/wdt:P179* ?venue .
+      ?work wdt:P1433 | wdt:P1433/wdt:P179+ ?venue .
       OPTIONAL {
         ?venue wdt:P1813 ?short_name_ .
       }
