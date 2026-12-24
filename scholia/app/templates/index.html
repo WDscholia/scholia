@@ -18,7 +18,7 @@
 <div class="card my-3">
   <div class="card-body">
     Scholia is a service that creates visual scholarly profiles for
-    <a href="topic/">topics</a>,
+    {% if aspect_listed('topic') %}<a href="topic/">topics</a>,{% endif %}
     {% if aspect_enabled('author') %}<a href="author/">people</a>,{% endif %}
     {% if aspect_enabled('organization') %}<a href="organization/">organizations</a>,{% endif %}
     {% if aspect_enabled('taxon') %}<a href="taxon">species</a>,{% endif %}

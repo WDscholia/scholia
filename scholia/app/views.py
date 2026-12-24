@@ -143,6 +143,29 @@ def is_aspect_enabled(aspect):
     return enabled is None or aspect is None or aspect in enabled
 
 
+def is_aspect_listed(aspect):
+    """Test whether the front page may show an aspect.
+
+    This differs from `is_aspect_enabled` for the topic aspect only: that is
+    always enabled, but may be just the fallback for other aspects.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect name, e.g., 'chemical-class' or 'chemical_class'.
+
+    Returns
+    -------
+    listed : bool
+        True if the configuration lists the aspect, or all aspects, or if
+        it is not an aspect that can be switched off.
+
+    """
+    listed = getattr(current_app, 'listed_aspects', None)
+    aspect = normalize_aspect(aspect)
+    return listed is None or aspect is None or aspect in listed
+
+
 def get_js_config():
     """Return dictionary with Javascript configuration.
 
@@ -218,9 +241,11 @@ def inject_examples():
     -------
     context : dict
         The function `aspect_examples`, for the landing pages of the aspects.
+        It leaves out examples that link to a disabled aspect.
 
     """
-    return dict(aspect_examples=aspect_examples)
+    return dict(aspect_examples=lambda aspect: aspect_examples(
+        aspect, is_aspect_enabled))
 
 
 @main.context_processor
@@ -230,11 +255,12 @@ def inject_aspects():
     Returns
     -------
     context : dict
-        The function `aspect_enabled` and the navigation bar menus for the
-        enabled aspects.
+        The functions `aspect_enabled` and `aspect_listed`, and the
+        navigation bar menus for the enabled aspects.
 
     """
     return dict(aspect_enabled=is_aspect_enabled,
+                aspect_listed=is_aspect_listed,
                 navbar_menus=navbar_menus(enabled_aspects()))
 
 
@@ -304,7 +330,7 @@ def index():
     embedurl = config['query-server'].get('sparql_embedurl')
     return render_template('index.html',
                            examples_by_kind=front_page_examples(
-                               is_aspect_enabled),
+                               is_aspect_listed),
                            sparql_endpoint=ep,
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 

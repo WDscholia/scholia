@@ -11,7 +11,7 @@ from ..aspectcache import AspectLookup
 from ..config import config
 from ..query import set_retries
 from ..text import TextToTopicQText
-from ..aspects import parse_enabled_aspects
+from ..aspects import FALLBACK_ASPECT, parse_enabled_aspects
 
 
 def create_app(text_to_topic_q_text_enabled=True, third_parties_enabled=False,
@@ -32,8 +32,9 @@ def create_app(text_to_topic_q_text_enabled=True, third_parties_enabled=False,
         Due to privacy reason this is disabled by default [default: false].
     enabled_aspects : str or iterable of str, optional
         Aspects to show, e.g., 'chemical, chemical-class', or 'all'. The
-        topic aspect is always enabled. If not given, the 'enabled' option
-        of the [aspects] section in scholia.ini is used [default: all].
+        topic aspect is always enabled, but the front page only shows it if
+        it is listed. If not given, the 'enabled' option of the [aspects]
+        section in scholia.ini is used [default: all].
 
     Returns
     -------
@@ -70,7 +71,11 @@ def create_app(text_to_topic_q_text_enabled=True, third_parties_enabled=False,
 
     if enabled_aspects is None:
         enabled_aspects = config['aspects'].get('enabled', 'all')
-    app.enabled_aspects = parse_enabled_aspects(enabled_aspects)
+    app.listed_aspects = parse_enabled_aspects(enabled_aspects,
+                                               fallback=False)
+    app.enabled_aspects = (
+        None if app.listed_aspects is None
+        else app.listed_aspects | {FALLBACK_ASPECT})
 
     # Last, so that loading the topic labels above can still retry: no
     # visitor is waiting for that

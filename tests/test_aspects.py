@@ -13,6 +13,8 @@ def test_parse_enabled_aspects():
     assert parse_enabled_aspects('chemical,\nchemical_class') == frozenset(
         ['chemical', 'chemical-class', 'topic'])
     assert parse_enabled_aspects(['author']) == frozenset(['author', 'topic'])
+    assert parse_enabled_aspects(['author'], fallback=False) == frozenset(
+        ['author'])
     with pytest.raises(ValueError):
         parse_enabled_aspects('chemical, nonsense')
 
@@ -109,11 +111,34 @@ def test_front_page_only_shows_enabled_aspects(client):
     html = client.get('/').get_data(as_text=True)
     examples = html[html.index('<h2>Examples</h2>'):]
     for link in ['/chemical/Q18216', '/chemical-class/Q41581',
-                 '/topic/Q84263196', '/pubchem/14123361']:
+                 '/pubchem/14123361']:
         assert 'href="{}"'.format(link) in examples
     for path in ['/author', '/organization', '/use/', '/venue/', '/orcid/',
                  '/ror/', '/doi/', '/chemical-element/']:
         assert 'href="{}'.format(path) not in examples
+
+
+@pytest.mark.parametrize('enabled, shown', [
+    ('chemical', False), ('chemical, topic', True), ('all', True)])
+def test_front_page_shows_topic_only_if_listed(enabled, shown):
+    """Test that topic works as fallback without being on the front page."""
+    pytest.importorskip('flask_bootstrap')
+    from scholia.app import create_app
+    client = create_app(text_to_topic_q_text_enabled=False,
+                        enabled_aspects=enabled).test_client()
+    html = client.get('/').get_data(as_text=True)
+    assert ('<a href="topic/">topics</a>' in html) == shown
+    assert ('href="/topic/Q84263196"' in html) == shown
+    assert ('href="/topics/' in html) == (enabled == 'chemical, topic')
+    assert client.get('/topic/Q2270').status_code == 200
+
+
+def test_aspect_page_has_no_examples_of_disabled_aspects(client):
+    """Test that the topic page does not link to pages that give a 404."""
+    html = client.get('/topic/').get_data(as_text=True)
+    assert 'href="/topic/Q84263196"' in html
+    assert 'href="/organization/Q1305486/topic/Q68854"' not in html
+    assert 'href="/use/"' not in html
 
 
 def test_navbar_and_robots_only_list_enabled_aspects(client):

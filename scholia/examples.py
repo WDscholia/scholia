@@ -39,19 +39,42 @@ KINDS = ('profile', 'combination', 'redirect')
 
 
 @lru_cache(maxsize=None)
-def aspect_examples(aspect):
+def _load_examples(aspect):
+    """Return the groups in the file of an aspect, or [] without a file."""
+    filename = join(EXAMPLES_DIRECTORY, aspect + '.json')
+    if not exists(filename):
+        return []
+    with open(filename, encoding='utf-8') as file:
+        return json.load(file)['groups']
+
+
+def _is_shown(example, is_enabled):
+    """Return whether all aspects in the link of an example are enabled."""
+    if is_enabled is None or not example['link'].startswith('/'):
+        return True
+    # /organization/Q1305486/topic/Q68854 needs two aspects
+    names = example['link'].strip('/').split('/')[::2]
+    return all(is_enabled(name) for name in names)
+
+
+def aspect_examples(aspect, is_enabled=None):
     """Return the examples of an aspect.
 
     Parameters
     ----------
     aspect : str
         Aspect name as in the URL, e.g. 'chemical-class'.
+    is_enabled : callable, optional
+        Function that tells whether the instance shows an aspect, given its
+        name. Examples that link to an aspect that is not shown are left out.
+        It is also called with other first parts of a link, such as 'orcid',
+        and should return True for these [default: all aspects are shown].
 
     Returns
     -------
     groups : list of dict
         Groups with 'title' and 'examples', and optionally 'kind' and 'intro'.
-        Empty if the aspect has no examples.
+        Without groups that have no examples to show.
 
     Examples
     --------
@@ -61,11 +84,10 @@ def aspect_examples(aspect):
     []
 
     """
-    filename = join(EXAMPLES_DIRECTORY, aspect + '.json')
-    if not exists(filename):
-        return []
-    with open(filename, encoding='utf-8') as file:
-        return json.load(file)['groups']
+    groups = [dict(group, examples=[example for example in group['examples']
+                                    if _is_shown(example, is_enabled)])
+              for group in _load_examples(aspect)]
+    return [group for group in groups if group['examples']]
 
 
 def ordered_aspects():
@@ -103,10 +125,8 @@ def front_page_examples(is_enabled=None):
     Parameters
     ----------
     is_enabled : callable, optional
-        Function that tells whether the instance shows an aspect, given its
-        name. Examples that link to an aspect that is not shown are left out.
-        It is also called with other first parts of a link, such as 'orcid',
-        and should return True for these [default: all aspects are shown].
+        Function that tells whether to show an aspect, given its name, see
+        :func:`aspect_examples` [default: all aspects are shown].
 
     Returns
     -------
@@ -121,20 +141,15 @@ def front_page_examples(is_enabled=None):
     False
 
     """
-    def is_shown(example):
-        # /organization/Q1305486/topic/Q68854 needs two aspects
-        names = example['link'].strip('/').split('/')[::2]
-        return all(is_enabled(name) for name in names)
-
     aspects = [aspect for aspect in ordered_aspects()
                if is_enabled is None or is_enabled(aspect)]
     selection = {}
     for kind in KINDS:
         per_aspect = [
             [dict(example, aspect=aspect)
-             for group in aspect_examples(aspect) if group.get('kind') == kind
-             for example in group['examples']
-             if is_enabled is None or is_shown(example)]
+             for group in aspect_examples(aspect, is_enabled)
+             if group.get('kind') == kind
+             for example in group['examples']]
             for aspect in aspects]
         examples = [example for turn in zip_longest(*per_aspect)
                     for example in turn if example is not None]

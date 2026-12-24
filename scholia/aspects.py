@@ -7,7 +7,8 @@ scholia.ini, for example::
     enabled = chemical, chemical-class
 
 The default, ``all``, enables every aspect. The topic aspect is always
-enabled, because items of a disabled aspect are shown as a topic.
+enabled, because items of a disabled aspect are shown as a topic. If it is
+not listed, it is only that fallback: the front page does not show it.
 
 """
 
@@ -118,19 +119,21 @@ def normalize_aspect(name):
     return name if name in KNOWN_ASPECTS else None
 
 
-def parse_enabled_aspects(value):
+def parse_enabled_aspects(value, fallback=True):
     """Parse the list of enabled aspects.
 
     Parameters
     ----------
     value : str or iterable of str
         Comma- or newline-separated aspect names, or 'all'.
+    fallback : bool
+        Whether to add the fallback aspect if it is not in the list
+        [default: true].
 
     Returns
     -------
     enabled : frozenset of str or None
-        Enabled aspects, always including the fallback aspect, or None if
-        all aspects are enabled.
+        Enabled aspects, or None if all aspects are enabled.
 
     Raises
     ------
@@ -141,6 +144,8 @@ def parse_enabled_aspects(value):
     --------
     >>> sorted(parse_enabled_aspects('chemical, chemical_class'))
     ['chemical', 'chemical-class', 'topic']
+    >>> sorted(parse_enabled_aspects('chemical', fallback=False))
+    ['chemical']
     >>> parse_enabled_aspects('all') is None
     True
 
@@ -158,7 +163,8 @@ def parse_enabled_aspects(value):
             raise ValueError(
                 "Unknown aspect in [aspects] enabled: {}".format(name))
         enabled.add(aspect)
-    enabled.add(FALLBACK_ASPECT)
+    if fallback:
+        enabled.add(FALLBACK_ASPECT)
     return frozenset(enabled)
 
 
