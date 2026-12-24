@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% set aspect = "isotope" %}
+
+{% block in_ready %}
+
+{{ sparql_to_table_post('data') }}
+{{ sparql_to_table('decays-to') }}
+{{ sparql_to_table('decays-from') }}
+{{ sparql_to_table('isotopes') }}
+{{ sparql_to_table('recent-literature') }}
+
+{% endblock %}
+
+{% block page_content %}
+<h1 id="h1">Isotope</h1>
+
+<div id="intro"></div>
+
+<div id="wembedder"></div>
+
+<table class="table table-hover" id="data-table"></table>
+
+<h2 id="decays-to">Decays to</h2>
+
+<table class="table table-hover" id="decays-to-table"></table>
+
+<h2 id="decays-from">Decay product of</h2>
+
+<table class="table table-hover" id="decays-from-table"></table>
+
+<h2 id="isotopes">Isotopes of the same element</h2>
+
+<table class="table table-hover" id="isotopes-table"></table>
+
+<h2 id="recent-literature">Recently published works on the isotope <a href="{{ url_for('app.show_topic_index') }}{{ q }}/latest-works/rss"><img height="24" width="48" src="{{ url_for('static', filename='images/rss-40674_320.png') }}" alt="RSS icon" /></a></h2>
+
+<table class="table table-hover" id="recent-literature-table"></table>
+
+{% endblock %}

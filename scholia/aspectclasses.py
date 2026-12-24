@@ -145,6 +145,131 @@ ASPECT_CLASSES = [
         'Q389735',  # cardiovascular system disease
         'Q18965518',  # artery disease
     ]),
+    # Before 'chemical', as some isotopes are also modelled as a chemical. Each
+    # element has its own class, a subclass of isotope (Q25276).
+    ('isotope', [
+        'Q108883098',  # radioisotope
+        'Q878130',  # stable isotope
+        'Q12525553',  # isotope of neutronium
+        'Q466603',  # isotope of hydrogen
+        'Q466960',  # isotope of helium
+        'Q468718',  # isotope of lithium
+        'Q463820',  # isotope of beryllium
+        'Q464352',  # isotope of boron
+        'Q471790',  # isotope of carbon
+        'Q470479',  # nitrogen isotope
+        'Q785643',  # isotope of oxygen
+        'Q1193125',  # isotope of fluorine
+        'Q470437',  # isotope of neon
+        'Q470561',  # isotope of sodium
+        'Q468882',  # isotope of magnesium
+        'Q784823',  # isotope of aluminium
+        'Q471670',  # isotope of silicon
+        'Q32385',  # isotope of phosphorus
+        'Q468081',  # isotope of sulfur
+        'Q467791',  # isotope of chlorine
+        'Q776396',  # isotope of argon
+        'Q468008',  # isotope of potassium
+        'Q382952',  # isotope of calcium
+        'Q255478',  # isotope of scandium
+        'Q472211',  # isotope of titanium
+        'Q477795',  # isotope of vanadium
+        'Q221276',  # isotope of chromium
+        'Q469670',  # isotope of manganese
+        'Q1201493',  # isotope of iron
+        'Q1372202',  # isotope of cobalt
+        'Q727373',  # isotope of nickel
+        'Q2529274',  # isotope of copper
+        'Q2991378',  # isotope of zinc
+        'Q2187969',  # isotope of gallium
+        'Q2288723',  # isotope of germanium
+        'Q2522813',  # isotope of arsenic
+        'Q2044538',  # isotope of selenium
+        'Q2220795',  # isotope of bromine
+        'Q1373439',  # isotope of krypton
+        'Q1321050',  # isotope of rubidium
+        'Q1325627',  # isotope of strontium
+        'Q1190172',  # isotope of yttrium
+        'Q1190176',  # isotope of zirconium
+        'Q1190183',  # isotope of niobium
+        'Q469900',  # isotope of molybdenum
+        'Q225056',  # isotope of technetium
+        'Q1374122',  # isotope of ruthenium
+        'Q1320863',  # isotope of rhodium
+        'Q1374075',  # isotope of palladium
+        'Q1373385',  # isotope of silver
+        'Q1321542',  # isotope of cadmium
+        'Q785466',  # isotope of indium
+        'Q687521',  # isotope of tin
+        'Q736812',  # isotope of antimony
+        'Q1190435',  # isotope of tellurium
+        'Q1208453',  # isotope of iodine
+        'Q606986',  # isotope of xenon
+        'Q24638',  # isotope of caesium
+        'Q2555200',  # isotope of barium
+        'Q559290',  # isotope of lanthanum
+        'Q1377841',  # isotope of cerium
+        'Q549728',  # isotope of praseodymium
+        'Q549744',  # isotope of neodymium
+        'Q550394',  # isotope of promethium
+        'Q549767',  # isotope of samarium
+        'Q549792',  # isotope of europium
+        'Q549805',  # isotope of gadolinium
+        'Q558892',  # isotope of terbium
+        'Q558574',  # isotope of dysprosium
+        'Q466737',  # isotope of holmium
+        'Q618198',  # isotope of erbium
+        'Q618193',  # isotope of thulium
+        'Q618142',  # isotope of ytterbium
+        'Q618200',  # isotope of lutetium
+        'Q466147',  # isotope of hafnium
+        'Q2500708',  # isotope of tantalum
+        'Q549775',  # isotope of tungsten
+        'Q28232',  # isotope of rhenium
+        'Q1190207',  # isotope of osmium
+        'Q19529',  # isotope of iridium
+        'Q19475',  # isotope of platinum
+        'Q1330776',  # isotope of gold
+        'Q1321353',  # isotope of mercury
+        'Q28223',  # isotope of thallium
+        'Q1372384',  # isotope of lead
+        'Q1372372',  # isotope of bismuth
+        'Q1828459',  # isotope of polonium
+        'Q2217740',  # isotope of astatine
+        'Q2334543',  # isotope of radon
+        'Q2352365',  # isotope of francium
+        'Q377262',  # isotope of radium
+        'Q2417724',  # isotope of actinium
+        'Q1895097',  # isotope of thorium
+        'Q2498986',  # isotope of protactinium
+        'Q1369686',  # isotope of uranium
+        'Q2393673',  # isotope of neptunium
+        'Q2348563',  # isotope of plutonium
+        'Q784903',  # isotope of americium
+        'Q468340',  # isotope of curium
+        'Q221118',  # isotope of berkelium
+        'Q1088652',  # isotope of californium
+        'Q785082',  # isotope of einsteinium
+        'Q465498',  # isotope of fermium
+        'Q469744',  # isotope of mendelevium
+        'Q470491',  # isotope of nobelium
+        'Q468409',  # isotope of lawrencium
+        'Q2319551',  # isotope of rutherfordium
+        'Q465048',  # isotope of dubnium
+        'Q471616',  # isotope of seaborgium
+        'Q464031',  # isotope of bohrium
+        'Q466374',  # isotope of hassium
+        'Q469738',  # isotope of meitnerium
+        'Q385457',  # isotope of darmstadtium
+        'Q471223',  # isotope of roentgenium
+        'Q467868',  # isotope of copernicium
+        'Q630055',  # isotope of nihonium
+        'Q465625',  # isotope of flerovium
+        'Q785632',  # isotope of moscovium
+        'Q468595',  # isotope of livermorium
+        'Q785635',  # isotope of tennessine
+        'Q1073467',  # isotope of oganesson
+    ]),
     ('chemical', [
         'Q11173',  # chemical compound
         'Q36496',  # ion
