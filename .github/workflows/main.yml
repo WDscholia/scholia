@@ -3,12 +3,9 @@ name: Python package
 on: [push, workflow_dispatch]
 
 jobs:
-  build:
-
+  offline:
+    name: Code (no online services)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.13"]
 
     steps:
       - uses: actions/checkout@v7
@@ -17,12 +14,52 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
       - name: Install Cython for lxml installation
         run: pip install Cython
-      - name: Install Tox and any other packages
-        run: pip install tox tox-gh-actions
-      - name: Run Tox
-        run: tox
+      - name: Install Tox
+        run: pip install tox
+      - name: Run the tests that need no online service
+        run: tox -e py313 -- --service offline
       - name: Run flake8
         run: tox -e flake8
+
+  # One job for each online service, so that a failure shows which service is
+  # the likely cause, and only the tests of that service need to be repeated.
+  online:
+    name: Online (${{ matrix.service }})
+    needs: offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # A service that is down should not stop the tests of the others
+      fail-fast: false
+      matrix:
+        # The names are those of DOCTEST_SERVICES in conftest.py
+        service:
+          - arxiv
+          - ceur-ws
+          - crossref
+          - github
+          - google-scholar
+          - jmlr
+          - journals.uio.no
+          - neurips
+          - qlever
+          - tidsskrift.dk
+          - wikidata
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install lxml dependencies
+        run: sudo apt install libxml2-dev libxslt-dev
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Cython for lxml installation
+        run: pip install Cython
+      - name: Install Tox
+        run: pip install tox
+      - name: Run the tests that need ${{ matrix.service }}
+        run: tox -e py313 -- --service ${{ matrix.service }}
