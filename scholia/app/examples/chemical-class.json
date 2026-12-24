@@ -1,0 +1,42 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/chemical-class/Q41581",
+          "label": "alkane",
+          "text": "View information about alkanes."
+        },
+        {
+          "link": "/chemical-class/Q61476",
+          "label": "fatty acid",
+          "text": "View information about fatty acids."
+        },
+        {
+          "link": "/chemical-class/Q46995757",
+          "label": "phoratoxin",
+          "text": "View information about phoratoxins."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/mesh/D028441",
+          "label": "mesh/D028441",
+          "text": "Lookup the MeSH identifier D028441. This will identify F2-isoprostane and redirect to its Scholia page."
+        },
+        {
+          "link": "/lipidmaps/LMFA",
+          "label": "lipidmaps/LMFA",
+          "text": "Lookup of the LIPID MAPS class identifier LMFA."
+        }
+      ]
+    }
+  ]
+}

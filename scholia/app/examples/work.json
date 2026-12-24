@@ -1,0 +1,104 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Works",
+      "examples": [
+        {
+          "link": "/work/Q21090025",
+          "label": "The Alzheimer's disease-associated amyloid beta-protein is an antimicrobial peptide"
+        },
+        {
+          "link": "/work/Q21146099",
+          "label": "A new yeast poly(A) polymerase complex involved in RNA quality control"
+        },
+        {
+          "link": "/work/Q22253877",
+          "label": "A novel family of mammalian taste receptors"
+        },
+        {
+          "link": "/work/Q22344483",
+          "label": "The Hirschsprung Collection of Works by Danish Artists"
+        },
+        {
+          "link": "/work/Q24299862",
+          "label": "Hydroxylation of 5-methylcytosine by TET1 promotes active DNA demethylation in the adult brain"
+        },
+        {
+          "link": "/work/Q24302302",
+          "label": "A human MAP kinase interactome"
+        },
+        {
+          "link": "/work/Q24310565",
+          "label": "TRIM E3 ligases interfere with early and late stages of the retroviral life cycle"
+        },
+        {
+          "link": "/work/Q24314690",
+          "label": "The Xenopus dorsalizing factor Gremlin identifies a novel family of secreted proteins that antagonize BMP activities"
+        },
+        {
+          "link": "/work/Q24319057",
+          "label": "No death without life: vital functions of apoptotic effectors"
+        },
+        {
+          "link": "/work/Q27932040",
+          "label": "A screen for RNA-binding proteins in yeast indicates dual functions for many enzymes"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Comparisons",
+      "examples": [
+        {
+          "link": "/works/Q20900776,Q24564458",
+          "label": "\"Protein measurement with the Folin phenol reagent\" and \"Novel method for detection of beta-lactamases by using a chromogenic cephalosporin substrate\""
+        },
+        {
+          "link": "/works/Q24699014,Q27230311",
+          "label": "\"Efficient Estimation of Word Representations in Vector Space\" and \"A New ANEW: Evaluation of a Word List for Sentiment Analysis in Microblogs\""
+        },
+        {
+          "link": "/works/Q37323707,Q37329309,Q37365885,Q38428823,Q38622261,Q31118357,Q30234872,Q38952445,Q38959825,Q39134766,Q31134981,Q24658341,Q39212195,Q29654260,Q30399677,Q39308266,Q39310137,Q39294230,Q39431314,Q39434235,Q39503912,Q30223213,Q41113001,Q41358766,Q41352462,Q41839178,Q30277020,Q42013770,Q42014100,Q42014341,Q42013239,Q42015075,Q42015258,Q42023666,Q42147889,Q21683247,Q42308433,Q26699971,Q42183997",
+          "label": "\"When and Why Incentives (Don't) Work to Modify Behavior\" and 38 other papers"
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirects",
+      "examples": [
+        {
+          "link": "/doi/10.1186/S13321-016-0161-3",
+          "label": "doi/10.1186/S13321-016-0161-3",
+          "text": "Redirect based on a DOI."
+        },
+        {
+          "link": "/pubmed/29029422",
+          "label": "pubmed/29029422",
+          "text": "Redirect based on a PubMed identifier."
+        },
+        {
+          "link": "/arxiv/1507.04180",
+          "label": "arxiv/1507.04180",
+          "text": "Redirect based on an arXiv identifier."
+        },
+        {
+          "link": "/biorxiv/028522",
+          "label": "biorxiv/028522",
+          "text": "Redirect based on a bioRxiv identifier."
+        },
+        {
+          "link": "/chemrxiv/12791954",
+          "label": "chemrxiv/12791954",
+          "text": "Redirect based on a ChemRxiv identifier."
+        },
+        {
+          "link": "/openalex/W2741809807",
+          "label": "openalex/W2741809807",
+          "text": "Redirect based on an <a href=\"https://openalex.org/\">OpenAlex</a> work identifier. Here to the article <em>The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles</em>."
+        }
+      ]
+    }
+  ]
+}

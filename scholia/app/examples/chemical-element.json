@@ -1,0 +1,37 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/chemical-element/Q623",
+          "label": "Carbon",
+          "text": "View information about the chemical element central to life."
+        },
+        {
+          "link": "/chemical-element/Q1098",
+          "label": "Uranium",
+          "text": "View information about the heaviest naturally occuring chemical element."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "Scholia supports redirecting with two chemical element properties:",
+      "examples": [
+        {
+          "link": "/atomic-symbol/C",
+          "label": "atomic-symbol/C",
+          "text": "Lookup carbon."
+        },
+        {
+          "link": "/atomic-number/8",
+          "label": "atomic-number/8",
+          "text": "And oxygen"
+        }
+      ]
+    }
+  ]
+}

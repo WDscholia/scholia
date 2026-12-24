@@ -1,0 +1,37 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/gene/Q18030793",
+          "label": "MAP2K1",
+          "text": "Human gene."
+        },
+        {
+          "link": "/gene/Q14860818",
+          "label": "SLC6A4",
+          "text": "Serotonin transporter gene in <em>Homo sapiens</em>."
+        },
+        {
+          "link": "/gene/Q14891424",
+          "label": "HTR2A",
+          "text": "Human gene."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/ncbi-gene/5604",
+          "label": "ncbi-gene/5604",
+          "text": "Information on MAP2K1 based on the NCBI (Entrez) gene identifier."
+        }
+      ]
+    }
+  ]
+}

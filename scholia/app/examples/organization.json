@@ -1,0 +1,136 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/organization/Q1269766",
+          "label": "Technical University of Denmark",
+          "text": "View the profile for an organization: People associated with the organization, their publications, the co-author patterns, etc."
+        },
+        {
+          "link": "/organization/Q131626",
+          "label": "Smithsonian Institution"
+        },
+        {
+          "link": "/organization/Q19845644",
+          "label": "Department of Bioinformatics - BiGCaT",
+          "text": "(Maastricht University)"
+        },
+        {
+          "link": "/organization/Q21561406",
+          "label": "Wikimedia Research"
+        },
+        {
+          "link": "/organization/Q23048689",
+          "label": "DTU Compute"
+        },
+        {
+          "link": "/organization/Q24283660",
+          "label": "Cognitive Systems",
+          "text": "(research group at DTU Compute)"
+        },
+        {
+          "link": "/organization/Q27177633",
+          "label": "Center for Integrated Molecular Brain Imaging"
+        },
+        {
+          "link": "/organization/Q27639076",
+          "label": "Research Institute of Text Analysis and Applications"
+        },
+        {
+          "link": "/organization/Q33015428",
+          "label": "Indiana University Lilly Family School of Philanthropy"
+        },
+        {
+          "link": "/organization/Q1150437",
+          "label": "Victoria University of Wellington"
+        },
+        {
+          "link": "/organization/Q1451981",
+          "label": "Fraunhofer Institute for Algorithms and Scientific Computing"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Multiple organizations",
+      "examples": [
+        {
+          "link": "/organizations/Q1269766,Q193196",
+          "label": "Technical University of Denmark and University College London",
+          "text": "Compare two or more organizations. Here a comparison between two universities with collaborating researchers, number of publications and citations."
+        },
+        {
+          "link": "/organizations/Q24283660,Q19845644",
+          "label": "DTU Cognitive Systems and Department of Bioinformatics - BiGCaT"
+        },
+        {
+          "link": "/organizations/Q216273,Q34433,Q35794",
+          "label": "St Andrews, Oxford, Cambridge universities"
+        },
+        {
+          "link": "/organizations/Q13371,Q49115,Q41506",
+          "label": "Stanford, Cornell, Harvard"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Subaspect: Organizations and topics",
+      "examples": [
+        {
+          "link": "/organization/Q19375720/topic/Q202864",
+          "label": "Institut Louis-Malardé and Zika virus"
+        },
+        {
+          "link": "/organization/Q1062129/topic/Q1137203",
+          "label": "Tohoku University and thin films"
+        },
+        {
+          "link": "/organization/Q649998/topic/Q6786626",
+          "label": "University of Nairobi and maternal health"
+        },
+        {
+          "link": "/organization/Q1285262/topic/Q179918",
+          "label": "University of Alaska Fairbanks and permafrost"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Subaspect: Organizations and resources used",
+      "examples": [
+        {
+          "link": "/organization/Q835960/use/Q3699942",
+          "label": "University of São Paulo and Cytoscape"
+        },
+        {
+          "link": "/organization/Q7966487/use/Q112236343",
+          "label": "WEHI and limma"
+        },
+        {
+          "link": "/organization/Q4689656/use/Q513297",
+          "label": "African Academy of Sciences and ArcGIS"
+        },
+        {
+          "link": "/organization/Q11942/use/Q1659584",
+          "label": "ETH Zürich and ImageJ"
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirects",
+      "intro": "If you know the identifier, then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/ror/032q98j12",
+          "label": "ror/032q98j12",
+          "text": "Redirect also works for organizations with the Research Organisation Registry (ROR) identifier, here the Wikimedia Foundation."
+        }
+      ]
+    }
+  ]
+}

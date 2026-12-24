@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/complex/Q409796",
+          "label": "Erythrocruorin",
+          "text": "A oxygen-carrying protein complex found in annelids and arthropods."
+        },
+        {
+          "link": "/complex/Q90012272",
+          "label": "SARS-CoV-2 NSP3-NSP4-NSP6 complex",
+          "text": "A complex from Complex Portal."
+        },
+        {
+          "link": "/complex/Q50177826",
+          "label": "SCARF1:Ligand [plasma membrane]",
+          "text": "A complex from Reactome."
+        }
+      ]
+    }
+  ]
+}

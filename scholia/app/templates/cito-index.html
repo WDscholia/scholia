@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "cito-index" %}
 {% block title %}Citation Typing Ontology Intentions - Scholia{% endblock %}
@@ -57,6 +58,8 @@ in the total number of citations and in a number of different articles.
 <h3 id="cited-journal-counts">Cited journals and how many CiTO-annotated citations they received</h3>
 
 <table class="table table-hover" id="cited-journal-counts-table"></table>
+
+{{ examples.example_section(aspect_examples('cito')) }}
 
 {% endblock %}
 
