@@ -2,8 +2,8 @@
 
 import pytest
 
-from scholia.aspects import (NAVBAR_MENUS, navbar_menus, normalize_aspect,
-                                 parse_enabled_aspects)
+from scholia.aspects import (KNOWN_ASPECTS, NAVBAR_MENUS, navbar_menus,
+                             normalize_aspect, parse_enabled_aspects)
 
 
 def test_parse_enabled_aspects():
@@ -40,9 +40,9 @@ def test_navbar_menus():
 
 
 def test_navbar_hierarchy():
-    """Test that each aspect is in one menu only."""
+    """Test that each aspect is in exactly one menu."""
     aspects = [aspect for _, _, items in NAVBAR_MENUS for _, aspect in items]
-    assert len(aspects) == len(set(aspects))
+    assert sorted(aspects) == sorted(KNOWN_ASPECTS)
 
 
 @pytest.fixture
