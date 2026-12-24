@@ -87,6 +87,23 @@ def test_q_redirect_falls_back_to_topic(client, monkeypatch):
     assert response.headers['Location'].endswith('/chemical-class/Q11173')
 
 
+def test_statistics_only_lists_enabled_aspects(client, monkeypatch):
+    """Test that the items per aspect leave out disabled aspects."""
+    class FakeLookup:
+        def status(self):
+            return {'created': '2026-12-22T00:00:00+00:00',
+                    'rows': {'chemical': 1111, 'chemical_class': 2222,
+                             'work': 3333, 'podcast_season': 4444}}
+
+    monkeypatch.setattr(client.application, 'aspect_lookup', FakeLookup())
+    html = client.get('/statistics').get_data(as_text=True)
+    assert '1,111' in html
+    assert '2,222' in html
+    assert '3,333' not in html
+    assert '4,444' not in html
+    assert 'Works include' not in html
+
+
 def test_navbar_and_robots_only_list_enabled_aspects(client):
     """Test that navigation and robots.txt leave out disabled aspects."""
     html = client.get('/chemical/').get_data(as_text=True)

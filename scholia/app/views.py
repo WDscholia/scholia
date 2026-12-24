@@ -332,7 +332,8 @@ def index_statistics():
     """Return rendered main statistics page.
 
     The number of items per aspect comes from the aspect cache, see
-    :mod:`scholia.aspectcache`. The browser fetches the other numbers.
+    :mod:`scholia.aspectcache`, and is shown for the enabled aspects only.
+    The browser fetches the other numbers.
 
     Returns
     -------
@@ -344,6 +345,8 @@ def index_statistics():
     aspects = []
     for aspect, count in sorted(aspect_cache.get('rows', {}).items(),
                                 key=lambda item: item[1], reverse=True):
+        if not is_aspect_enabled(aspect):
+            continue
         try:
             url = url_for('app.show_' + aspect + '_index')
         except BuildError:
