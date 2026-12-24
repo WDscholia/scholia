@@ -17,6 +17,7 @@ SELECT ?count ?author ?authorLabel ?authorDescription (CONCAT("/author/", SUBSTR
       }
       ?work wdt:P50 ?author .
     } GROUP BY ?author
+      ORDER BY DESC(?count)
       LIMIT 200
   }
 
