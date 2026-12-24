@@ -303,7 +303,8 @@ def index():
     editurl = config['query-server'].get('sparql_editurl')
     embedurl = config['query-server'].get('sparql_embedurl')
     return render_template('index.html',
-                           examples_by_kind=front_page_examples(),
+                           examples_by_kind=front_page_examples(
+                               is_aspect_enabled),
                            sparql_endpoint=ep,
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 

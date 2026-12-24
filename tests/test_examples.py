@@ -27,7 +27,9 @@ def client():
     """Return a test client."""
     pytest.importorskip('flask_bootstrap')
     from scholia.app import create_app
-    return create_app(text_to_topic_q_text_enabled=False).test_client()
+    # All aspects, whatever a scholia.ini in the working directory says
+    return create_app(text_to_topic_q_text_enabled=False,
+                      enabled_aspects='all').test_client()
 
 
 @pytest.mark.parametrize('aspect', ASPECTS)

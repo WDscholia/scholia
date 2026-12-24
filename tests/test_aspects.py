@@ -104,6 +104,18 @@ def test_statistics_only_lists_enabled_aspects(client, monkeypatch):
     assert 'Works include' not in html
 
 
+def test_front_page_only_shows_enabled_aspects(client):
+    """Test that the examples on the front page leave out disabled aspects."""
+    html = client.get('/').get_data(as_text=True)
+    examples = html[html.index('<h2>Examples</h2>'):]
+    for link in ['/chemical/Q18216', '/chemical-class/Q41581',
+                 '/topic/Q84263196', '/pubchem/14123361']:
+        assert 'href="{}"'.format(link) in examples
+    for path in ['/author', '/organization', '/use/', '/venue/', '/orcid/',
+                 '/ror/', '/doi/', '/chemical-element/']:
+        assert 'href="{}'.format(path) not in examples
+
+
 def test_navbar_and_robots_only_list_enabled_aspects(client):
     """Test that navigation and robots.txt leave out disabled aspects."""
     html = client.get('/chemical/').get_data(as_text=True)
