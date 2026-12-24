@@ -18,11 +18,11 @@ show it.
 KNOWN_ASPECTS = frozenset([
     'author', 'award', 'catalogue', 'chemical', 'chemical-class',
     'chemical-element', 'cito', 'clinical-trial', 'complex', 'country',
-    'dataset', 'disease', 'event', 'event-series', 'gene', 'language',
-    'lexeme', 'license', 'location', 'ontology', 'organization', 'pathway',
-    'podcast', 'printer', 'project', 'protein', 'publisher', 'retraction',
-    'series', 'software', 'sponsor', 'taxon', 'topic', 'use', 'venue',
-    'wikiproject', 'work',
+    'dataset', 'disease', 'event', 'event-series', 'gene', 'isotope',
+    'language', 'lexeme', 'license', 'location', 'ontology', 'organization',
+    'pathway', 'podcast', 'printer', 'project', 'protein', 'publisher',
+    'retraction', 'series', 'software', 'sponsor', 'taxon', 'topic', 'use',
+    'venue', 'wikiproject', 'work',
 ])
 
 # The aspect that is always enabled and used for items of disabled aspects.
@@ -95,6 +95,7 @@ NAVBAR_MENUS = [
         ('Chemical', 'chemical'),
         ('Chemical element', 'chemical-element'),
         ('Chemical class', 'chemical-class'),
+        ('Isotope', 'isotope'),
     ]),
 ]
 
