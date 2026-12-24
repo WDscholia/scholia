@@ -220,7 +220,7 @@ def render_template(template_name_or_list, **context):
     return render_template_base(template_name_or_list, **context)
 
 
-@main.context_processor
+@main.app_context_processor
 def inject_js_config():
     """Return configuration for Javascript for injection.
 
@@ -233,7 +233,7 @@ def inject_js_config():
     return dict(js_config=get_js_config())
 
 
-@main.context_processor
+@main.app_context_processor
 def inject_examples():
     """Return the function to get the examples of an aspect for injection.
 
@@ -248,7 +248,7 @@ def inject_examples():
         aspect, is_aspect_enabled))
 
 
-@main.context_processor
+@main.app_context_processor
 def inject_aspects():
     """Return aspect information for injection in templates.
 

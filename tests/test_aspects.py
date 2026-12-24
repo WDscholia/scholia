@@ -141,6 +141,32 @@ def test_aspect_page_has_no_examples_of_disabled_aspects(client):
     assert 'href="/use/"' not in html
 
 
+@pytest.mark.parametrize('enabled', ['chemical, chemical-class', 'all'])
+def test_navbar_is_the_same_on_all_pages(enabled):
+    """Test the menu bar on the landing pages, item pages and error pages."""
+    pytest.importorskip('flask_bootstrap')
+    from scholia.app import create_app
+    app = create_app(text_to_topic_q_text_enabled=False,
+                     enabled_aspects=enabled)
+    client = app.test_client()
+    paths = [rule.rule for rule in app.url_map.iter_rules()
+             if rule.endpoint.endswith('_index') and not rule.arguments]
+    paths += ['/', '/about', '/faq', '/statistics', '/topic/Q2270',
+              '/no-such-page']
+    navbars = set()
+    for path in paths:
+        response = client.get(path)
+        if response.status_code not in (200, 404):
+            continue
+        html = response.get_data(as_text=True)
+        assert html.count('<nav ') == 1, path
+        navbar = html[html.index('<nav '):html.index('</nav>')]
+        # The front page has its own search box
+        navbars.add(navbar[:navbar.index('</ul>')])
+    assert len(navbars) == 1
+    assert 'href="/chemical/"' in navbars.pop()
+
+
 def test_navbar_and_robots_only_list_enabled_aspects(client):
     """Test that navigation and robots.txt leave out disabled aspects."""
     html = client.get('/chemical/').get_data(as_text=True)
