@@ -8,7 +8,7 @@ SELECT ?citations ?work ?workLabel (CONCAT("/work/", SUBSTR(STR(?work),32)) AS ?
       {
         SELECT (COUNT(?work) AS ?count) ?work WHERE {
           # Works on the topic
-          ?work wdt:P921/(wdt:P361+ | wdt:P1269+ | (wdt:P31*/wdt:P279*)) target: .
+          ?work wdt:P921/(wdt:P361+ | wdt:P1269+ | wdt:P279* | wdt:P31/wdt:P279*) target: .
           # Works that do not have a statement about where they were published
           FILTER NOT EXISTS {
             ?work wdt:P1433 ?venue .

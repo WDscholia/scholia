@@ -14,7 +14,7 @@ SELECT ?year (COUNT(?work) AS ?number_of_publications) WHERE {
       {
         SELECT (MIN(?year_) AS ?earliest_year) WHERE {
           {
-            ?work wdt:P921/wdt:P31*/wdt:P279* target: .
+            ?work wdt:P921/(wdt:P279* | wdt:P31/wdt:P279*) target: .
           }
           UNION {
             ?work wdt:P921/wdt:P361+ target: .
@@ -32,7 +32,7 @@ SELECT ?year (COUNT(?work) AS ?number_of_publications) WHERE {
   UNION {
     SELECT ?work (MIN(?years) AS ?year) WHERE {
       {
-        ?work wdt:P921/wdt:P31*/wdt:P279* target: .
+        ?work wdt:P921/(wdt:P279* | wdt:P31/wdt:P279*) target: .
       }
       UNION {
         ?work wdt:P921/wdt:P361+ target: .

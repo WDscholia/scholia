@@ -9,7 +9,7 @@ SELECT ?count ?author ?authorLabel ?authorDescription (CONCAT("/author/", SUBSTR
   {
     SELECT ?author (COUNT(?work) AS ?count) WHERE {
       {
-        ?work wdt:P921/wdt:P31*/wdt:P279* target: .
+        ?work wdt:P921/(wdt:P279* | wdt:P31/wdt:P279*) target: .
       } UNION {
         ?work wdt:P921/wdt:P361+ target: .
       } UNION {
