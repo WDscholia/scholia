@@ -1,0 +1,42 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/taxon/Q15978631",
+          "label": "Human",
+          "text": "View information about Homo sapiens."
+        },
+        {
+          "link": "/taxon/Q12024",
+          "label": "Pine",
+          "text": "Information about the Pinus family."
+        },
+        {
+          "link": "/taxon/Q25485",
+          "label": "Parus major",
+          "text": "Great tit."
+        },
+        {
+          "link": "/taxon/Q91703",
+          "label": "Caenorhabditis elegans",
+          "text": "The C. elegans roundworm"
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/ncbi-taxon/694009",
+          "label": "ncbi-taxon/694009",
+          "text": "Information on SARSr-CoV."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/catalogue/Q42661788",
+          "label": "Dansk Guldalder Maleri",
+          "text": "[Danish Golden Age Painting]. A catalogue from the <em>Ny Carlsberg Glyptotek</em> art callery in Copenhagen detailing paintings by Danish artists in the period 1800–1850 (circa)."
+        },
+        {
+          "link": "/catalogue/Q51456640",
+          "label": "De 20 højeste lønninger på KU i 2017",
+          "text": "[The 20 highest salaries at University of Copenhagen in 2017]. A short list of administrators and prominent researchers from a university in Denmark."
+        },
+        {
+          "link": "/catalogue/Q51467536",
+          "label": "What are the ten most cited sources on Wikipedia? Let’s ask the data",
+          "text": "A short list of scientific papers and books including reference works that are highly cited from Wikipedias."
+        }
+      ]
+    }
+  ]
+}

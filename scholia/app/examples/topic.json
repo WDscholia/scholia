@@ -1,0 +1,111 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Topic profiles",
+      "examples": [
+        {
+          "link": "/topic/Q84263196",
+          "label": "COVID-19",
+          "text": "View information about the authors or journals publishing on <em>COVID-19</em>."
+        },
+        {
+          "link": "/topic/Q202864",
+          "label": "Zika virus",
+          "text": "View information about the authors or journals publishing on <em>Zika virus</em>."
+        },
+        {
+          "link": "/topic/Q52",
+          "label": "Wikipedia",
+          "text": "Research articles and other works about the online encyclopedia as well as their authors and co-occuring topics."
+        },
+        {
+          "link": "/topic/Q2539",
+          "label": "Machine learning",
+          "text": "The scientific/technical field related to data science and statistics."
+        },
+        {
+          "link": "/topic/Q7100",
+          "label": "Biophysics",
+          "text": "View the scientific field of biophysics."
+        },
+        {
+          "link": "/topic/Q7141",
+          "label": "Cell biology",
+          "text": "A field within biology. There is a considerable number of results returned for this topic."
+        },
+        {
+          "link": "/topic/Q82264",
+          "label": "Catalysis",
+          "text": "Chemistry"
+        },
+        {
+          "link": "/topic/Q1637030",
+          "label": "Food science"
+        },
+        {
+          "link": "/topic/Q1659584",
+          "label": "ImageJ",
+          "text": "A specific image processing program used in research."
+        },
+        {
+          "link": "/topic/Q5227350",
+          "label": "Data sharing",
+          "text": "Topic particular about how research data is shared."
+        },
+        {
+          "link": "/topic/Q18123741",
+          "label": "Infectious disease",
+          "text": "Malaria, pneumonia, West Nile virus, etc. This topic is very broad and returns many results such that certain panels may time out."
+        },
+        {
+          "link": "/topic/Q45340488",
+          "label": "Scholia",
+          "text": "View information about Scholia (this website) as a topic: the research articles about Scholia and researchers publishing about the Scholia."
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Comparisons",
+      "intro": "Scholia can show multiple topics together.",
+      "examples": [
+        {
+          "link": "/organization/Q1305486/topic/Q68854",
+          "label": "University of Costa Rica and snakebites",
+          "text": "Explore what people affiliated with this institution have published on the topic."
+        },
+        {
+          "link": "/topics/Q52,Q2013",
+          "label": "Wikipedia and Wikidata",
+          "text": "Compare the online encyclopedia with the online open knowledge graph."
+        },
+        {
+          "link": "/topics/Q1187300,Q30642",
+          "label": "Grammaticality and natural language processing",
+          "text": "Show grammaticallity and natural language processing."
+        },
+        {
+          "link": "/topics/Q202864,Q5227350,Q2539",
+          "label": "Zika virus, data sharing and machine learning",
+          "text": "Show Zika virus, data sharing and machine learning."
+        }
+      ]
+    },
+    {
+      "title": "Specialized topics",
+      "examples": [
+        {
+          "link": "/chemical/",
+          "label": "Chemical",
+          "text": "Chemical substrance"
+        },
+        {
+          "link": "/use/",
+          "label": "Use",
+          "text": "Usage of software, datasets, etc."
+        }
+      ]
+    }
+  ]
+}

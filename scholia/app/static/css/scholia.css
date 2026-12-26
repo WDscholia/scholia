@@ -105,6 +105,15 @@ hr {
     min-height: 4rem;
 }
 
+/* On narrow screens, wrap whole menus, not the arrow of a menu */
+.navbar-nav {
+    flex-wrap: wrap;
+}
+
+.navbar .nav-link {
+    white-space: nowrap;
+}
+
 .nav {
     align-items: center;
     flex-wrap: wrap;
@@ -112,6 +121,7 @@ hr {
 }
 
 .nav-search {
+    flex: 1 1 8rem;
     max-width: 250px;
 }
 .nav-search #searchresult {

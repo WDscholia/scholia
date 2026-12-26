@@ -181,7 +181,8 @@ WHERE {{
             SELECT DISTINCT ?work
             WHERE {{
               ?work
-                wdt:P921 / (wdt:P361+ | wdt:P1269+ | (wdt:P31* / wdt:P279*) )
+                wdt:P921 / (wdt:P361+ | wdt:P1269+ |
+                            wdt:P279* | wdt:P31 / wdt:P279*)
                 wd:{q} .
             }}
           }}

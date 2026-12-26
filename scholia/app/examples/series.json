@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/series/Q924044",
+          "label": "Lecture Notes in Computer Science (LNCS)"
+        },
+        {
+          "link": "/series/Q15767446",
+          "label": "Advances in Neural Information Processing Systems (NIPS)"
+        },
+        {
+          "link": "/series/Q27230297",
+          "label": "CEUR Workshop Proceedings"
+        },
+        {
+          "link": "/series/Q27611306",
+          "label": "Proceedings of the International Symposium on Open Collaboration (WikiSym/OpenSym)"
+        },
+        {
+          "link": "/series/Q40763903",
+          "label": "CSLI Lecture Notes"
+        }
+      ]
+    }
+  ]
+}

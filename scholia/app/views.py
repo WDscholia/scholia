@@ -4,7 +4,7 @@ import datetime
 import os
 import re
 
-from flask import (Blueprint, current_app, jsonify, redirect,
+from flask import (Blueprint, abort, current_app, jsonify, redirect,
                    render_template as render_template_base,
                    request, Response, url_for)
 from jinja2 import TemplateNotFound
@@ -34,7 +34,9 @@ from ..utils import (remove_special_characters_url, sanitize_q, string_to_list,
                      string_to_type)
 from ..wikipedia import q_to_bibliography_templates
 from ..config import config
+from ..examples import aspect_examples, front_page_examples
 from scholia import __version__
+from ..aspects import FALLBACK_ASPECT, navbar_menus, normalize_aspect
 
 
 ROBOTS_TXT = """User-agent: *
@@ -109,6 +111,74 @@ DOI_PATTERN = re.compile(r'10\.\d{4,9}/[\[\]\-._;()/:A-Z0-9<>]+',
 ASPECT_PATTERN = '<regex("[a-zA-Z]+"):aspect>'
 
 
+def enabled_aspects():
+    """Return the aspects enabled for this instance.
+
+    Returns
+    -------
+    enabled : frozenset of str or None
+        Enabled aspects, or None if all aspects are enabled.
+
+    """
+    return getattr(current_app, 'enabled_aspects', None)
+
+
+def is_aspect_enabled(aspect):
+    """Test whether an aspect is enabled for this instance.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect name, e.g., 'chemical-class' or 'chemical_class'.
+
+    Returns
+    -------
+    enabled : bool
+        True if the aspect is enabled or is not an aspect that can be
+        switched off.
+
+    """
+    enabled = enabled_aspects()
+    aspect = normalize_aspect(aspect)
+    return enabled is None or aspect is None or aspect in enabled
+
+
+def listed_aspects():
+    """Return the aspects to show on the front page and in the menu bar.
+
+    Returns
+    -------
+    listed : frozenset of str or None
+        The enabled aspects, but with the topic aspect only if the
+        configuration lists it, or None if all aspects are enabled.
+
+    """
+    return getattr(current_app, 'listed_aspects', None)
+
+
+def is_aspect_listed(aspect):
+    """Test whether the front page and the menu bar may show an aspect.
+
+    This differs from `is_aspect_enabled` for the topic aspect only: that is
+    always enabled, but may be just the fallback for other aspects.
+
+    Parameters
+    ----------
+    aspect : str
+        Aspect name, e.g., 'chemical-class' or 'chemical_class'.
+
+    Returns
+    -------
+    listed : bool
+        True if the configuration lists the aspect, or all aspects, or if
+        it is not an aspect that can be switched off.
+
+    """
+    listed = listed_aspects()
+    aspect = normalize_aspect(aspect)
+    return listed is None or aspect is None or aspect in listed
+
+
 def get_js_config():
     """Return dictionary with Javascript configuration.
 
@@ -118,9 +188,11 @@ def get_js_config():
         Configuration to Javascript as a dict.
 
     """
+    enabled = enabled_aspects()
     return {
         "sparqlEndpointName":
         config['query-server'].get('sparql_endpoint_name'),
+        "enabledAspects": None if enabled is None else sorted(enabled),
     }
 
 
@@ -161,7 +233,7 @@ def render_template(template_name_or_list, **context):
     return render_template_base(template_name_or_list, **context)
 
 
-@main.context_processor
+@main.app_context_processor
 def inject_js_config():
     """Return configuration for Javascript for injection.
 
@@ -172,6 +244,59 @@ def inject_js_config():
 
     """
     return dict(js_config=get_js_config())
+
+
+@main.app_context_processor
+def inject_examples():
+    """Return the function to get the examples of an aspect for injection.
+
+    Returns
+    -------
+    context : dict
+        The function `aspect_examples`, for the landing pages of the aspects.
+        It leaves out examples that link to a disabled aspect.
+
+    """
+    return dict(aspect_examples=lambda aspect: aspect_examples(
+        aspect, is_aspect_enabled))
+
+
+@main.app_context_processor
+def inject_aspects():
+    """Return aspect information for injection in templates.
+
+    Returns
+    -------
+    context : dict
+        The functions `aspect_enabled` and `aspect_listed`, and the
+        navigation bar menus for the listed aspects.
+
+    """
+    return dict(aspect_enabled=is_aspect_enabled,
+                aspect_listed=is_aspect_listed,
+                navbar_menus=navbar_menus(listed_aspects()))
+
+
+@main.before_request
+def restrict_to_enabled_aspects():
+    """Block pages of aspects that are not enabled.
+
+    The page of an item in a disabled aspect, e.g., /author/Q5, redirects
+    to the item's topic page. Other pages of a disabled aspect, such as
+    its index page, give a 404.
+
+    """
+    rule = request.url_rule
+    if rule is None or enabled_aspects() is None:
+        return None
+    view_args = request.view_args or {}
+    segment = view_args.get('aspect') or rule.rule.lstrip('/').split('/')[0]
+    if is_aspect_enabled(segment):
+        return None
+    if set(view_args) == {'q'} and rule.rule.count('/') == 2:
+        return redirect(url_for('app.show_' + FALLBACK_ASPECT,
+                                q=view_args['q']), code=302)
+    abort(404)
 
 
 @main.errorhandler(ServiceUnavailable)
@@ -216,7 +341,10 @@ def index():
     ep = config['query-server'].get('sparql_endpoint')
     editurl = config['query-server'].get('sparql_editurl')
     embedurl = config['query-server'].get('sparql_embedurl')
-    return render_template('index.html', sparql_endpoint=ep,
+    return render_template('index.html',
+                           examples_by_kind=front_page_examples(
+                               is_aspect_listed),
+                           sparql_endpoint=ep,
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 
 
@@ -260,7 +388,8 @@ def index_statistics():
     """Return rendered main statistics page.
 
     The number of items per aspect comes from the aspect cache, see
-    :mod:`scholia.aspectcache`. The browser fetches the other numbers.
+    :mod:`scholia.aspectcache`, and is shown for the enabled aspects only.
+    The browser fetches the other numbers.
 
     Returns
     -------
@@ -272,6 +401,8 @@ def index_statistics():
     aspects = []
     for aspect, count in sorted(aspect_cache.get('rows', {}).items(),
                                 key=lambda item: item[1], reverse=True):
+        if not is_aspect_enabled(aspect):
+            continue
         try:
             url = url_for('app.show_' + aspect + '_index')
         except BuildError:
@@ -319,11 +450,13 @@ def redirect_q(q):
 
     """
     aspect = current_app.aspect_lookup.aspect(q)
+    if not is_aspect_enabled(aspect):
+        aspect = FALLBACK_ASPECT
     try:
         url = url_for('app.show_' + aspect, q=q)
     except BuildError:
         # An aspect in the cache without a page in this version
-        url = url_for('app.show_topic', q=q)
+        url = url_for('app.show_' + FALLBACK_ASPECT, q=q)
     return redirect(url, code=302)
 
 
@@ -2594,6 +2727,45 @@ def show_chemical_element_index():
                            sparql_editURL=editurl, sparql_embedURL=embedurl)
 
 
+@main.route('/isotope/' + q_pattern)
+def show_isotope(q):
+    """Return html render page for specific isotope.
+
+    Parameters
+    ----------
+    q : str
+        Wikidata item identifier.
+
+    Returns
+    -------
+    html : str
+        Rendered HTML.
+
+    """
+    ep = config['query-server'].get('sparql_endpoint')
+    editurl = config['query-server'].get('sparql_editurl')
+    embedurl = config['query-server'].get('sparql_embedurl')
+    return render_template('isotope.html', q=q, sparql_endpoint=ep,
+                           sparql_editURL=editurl, sparql_embedURL=embedurl)
+
+
+@main.route('/isotope/')
+def show_isotope_index():
+    """Return rendered HTML index page for isotope.
+
+    Returns
+    -------
+    html : str
+        Rendered HTML index page for isotope.
+
+    """
+    ep = config['query-server'].get('sparql_endpoint')
+    editurl = config['query-server'].get('sparql_editurl')
+    embedurl = config['query-server'].get('sparql_embedurl')
+    return render_template('isotope-index.html', sparql_endpoint=ep,
+                           sparql_editURL=editurl, sparql_embedURL=embedurl)
+
+
 @main.route('/chemical-class/' + q_pattern)
 def show_chemical_class(q):
     """Return html render page for a specific class of chemicals.
@@ -3096,7 +3268,12 @@ def show_robots_txt():
     Disallow: /
 
     """
-    return Response(ROBOTS_TXT, mimetype="text/plain")
+    lines = [
+        line for line in ROBOTS_TXT.splitlines()
+        if not line.startswith('Allow: /')
+        or is_aspect_enabled(line[len('Allow: /'):].split('/')[0])
+    ]
+    return Response('\n'.join(lines) + '\n', mimetype="text/plain")
 
 
 @main.route('/llms.txt')

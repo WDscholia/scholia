@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "software-index" %}
 {% block title %}Software - Scholia{% endblock %}
@@ -13,16 +14,7 @@
 
 <h1><a href="../topic/Q7397">Softwares</a></h1>
 
-<h2>Examples</h2>
-
-<ul>
-  <li><a href="Q5140318">CodonCode Aligner</a></li>
-  <li><a href="Q1635410">NLTK</a></li>
-  <li><a href="Q32998961">Stanford CoreNLP</a></li>
-  <li><a href="Q1204300">STATA</a></li>
-  <li><a href="Q41566485">SPM</a> (statistical parametric mapping)</li>
-</ul>
-
+{{ examples.example_section(aspect_examples('software')) }}
 
 <h2>Overview</h2>
 

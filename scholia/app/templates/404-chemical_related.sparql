@@ -1,8 +1,12 @@
 {% import 'sparql-helpers.sparql' as sparql_helpers -%}
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 SELECT ?mol ?molLabel ?InChIKey ?CAS ?ChemSpider ?PubChem_CID {
-  ?mol wdt:P235 ?InChIKey .
-  FILTER (REGEX(?InChIKey,"^_shortkey_"))
+  {
+    SELECT DISTINCT ?mol ?InChIKey WHERE {
+      ?mol wdt:P235 ?InChIKey .
+      FILTER (STRSTARTS(?InChIKey,"_shortkey_"))
+    }
+  }
   OPTIONAL {
     ?mol wdt:P231 ?CAS
   }

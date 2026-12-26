@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/award/Q35637",
+          "label": "Nobel Peace Prize"
+        },
+        {
+          "link": "/award/Q37922",
+          "label": "Nobel Prize in Literature"
+        },
+        {
+          "link": "/award/Q38104",
+          "label": "Nobel Prize in Physics"
+        },
+        {
+          "link": "/award/Q44585",
+          "label": "Nobel Prize in Chemistry"
+        },
+        {
+          "link": "/award/Q47170",
+          "label": "Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel"
+        },
+        {
+          "link": "/award/Q80061",
+          "label": "Nobel Prize in Physiology or Medicine"
+        },
+        {
+          "link": "/award/Q185667",
+          "label": "Turing Award"
+        },
+        {
+          "link": "/award/Q583069",
+          "label": "Crafoord Prize"
+        },
+        {
+          "link": "/award/Q18357422",
+          "label": "Brain Prize"
+        },
+        {
+          "link": "/award/Q27864180",
+          "label": "Jorck's Prize"
+        },
+        {
+          "link": "/award/Q263735",
+          "label": "Jean Nicod Prize"
+        }
+      ]
+    }
+  ]
+}

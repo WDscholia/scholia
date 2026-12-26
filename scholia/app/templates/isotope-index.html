@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import '_examples.html' as examples %}
+
+{% block title %}Isotopes - Scholia{% endblock %}
+
+{% block page_content %}
+
+<h1><a href="../topic/Q25276">Isotopes</a></h1>
+
+<div class="container">
+{{ examples.example_section(aspect_examples('isotope')) }}
+</div>
+
+{% endblock %}

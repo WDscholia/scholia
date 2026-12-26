@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/sponsor/Q22329431",
+          "label": "Lundbeck Foundation"
+        },
+        {
+          "link": "/sponsor/Q26332849",
+          "label": "Danish Council for Independent Research | Medical Sciences"
+        },
+        {
+          "link": "/sponsor/Q60346",
+          "label": "National Institute for Occupational Safety and Health"
+        },
+        {
+          "link": "/sponsor/Q1377836",
+          "label": "European Research Council"
+        }
+      ]
+    }
+  ]
+}

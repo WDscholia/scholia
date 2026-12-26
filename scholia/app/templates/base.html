@@ -88,6 +88,26 @@ sparqlToShortInchiKey2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
 "#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql" );
 {%- endmacro %}
 
+{% macro sparql_to_table_shortinchikey(panel) -%}
+// {{ panel }} table, with a filter on the InChIKey of the chemical
+const {{ panel | replace("-", "") }}Observer = new IntersectionObserver({{ panel | replace("-", "") }}HandleIntersection);
+{{ panel | replace("-", "") }}Observer.observe(document.querySelector('#{{ panel }}-table'));
+function {{ panel | replace("-", "") }}HandleIntersection(entries, observer){
+  entries.forEach(entry => {
+    if (entry.intersectionRatio > 0) {
+      sparqlToDataTableShortInchiKey2("{{ sparql_endpoint }}", "{{ sparql_editURL }}",
+        `# tool: scholia
+        {% include aspect + '_' + panel + '.sparql' %}
+        `,
+        "{{ q }}",
+        "#{{ panel }}-table", "{{ aspect }}_{{ panel }}.sparql"
+      );
+      {{ panel | replace("-", "") }}Observer.unobserve(entry.target);
+    }
+  });
+}
+{%- endmacro %}
+
 {% macro ask_query_callback(panel) -%}
 // {{ panel }} ask query
 askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
@@ -557,6 +577,8 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
     UNION
     { wd:{{ q }} wdt:P644 [] . BIND("gene" AS ?aspect) }
     UNION
+    { wd:{{ q }} wdt:P1148 [] . BIND("isotope" AS ?aspect) }
+    UNION
     { wd:{{ q }} wdt:P159? / wdt:P625 [] . BIND("location" AS ?aspect) } 
     UNION 
     { [] wdt:P1416 | wdt:P108 wd:{{ q }} . BIND("organization" AS ?aspect) }
@@ -636,6 +658,13 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
         aspectDropdown.type = 'button';
         aspectDropdown.id = id;
         aspectDropdown.classList = 'btn btn-outline-secondary';
+
+        // only show aspects that are enabled for this Scholia instance
+        if (window.jsConfig.enabledAspects) {
+          data.results.bindings = data.results.bindings.filter(elem => {
+            return window.jsConfig.enabledAspects.indexOf(elem.aspect.value) != -1
+          })
+        }
 
         // only show aspects which have a curation page with author-disambig or wikidata links
         var validCurationPages = ["author", "award", "organization", "topic", "venue"]
@@ -906,130 +935,14 @@ askQuery2("{{ sparql_endpoint }}", "{{ panel }}", `# tool: scholia
 {% endblock %}
 
 {% block navbar %}
-<nav class="navbar navbar-expand-lg" style="max-width: 1200px;">
-  <a class="navbar-brand" href="{{ url_for('app.index') }}"><img
-      src="{{ url_for('static', filename='images/scholia_wordmark.svg') }}" width="112px" height="24px"
-      alt="Scholia"></a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-    <ul class="navbar-nav mr-auto">
-	<li class="nav-item"><a class="nav-link" href="{{ url_for('app.show_author_index') }}">Author</a></li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="workDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Work
-    </a>
-    <div class="dropdown-menu" aria-labelledby="workDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_work_index') }}">Work</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_venue_index') }}">Venue</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_series_index') }}">Series</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_catalogue_index') }}">Catalogue</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_publisher_index') }}">Publisher</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_printer_index') }}">Printer</a>
-    </div>
-	</li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="organisationDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Organization
-    </a>
-    <div class="dropdown-menu" aria-labelledby="organisationDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_organization_index') }}">Organization</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_publisher_index') }}">Publisher</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_printer_index') }}">Printer</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_sponsor_index') }}">Sponsor</a>
-    </div>
-	</li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="locationDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Location
-    </a>
-    <div class="dropdown-menu" aria-labelledby="locationDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_location_index') }}">Location</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_country_index') }}">Country</a>
-    </div>
-	</li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="eventDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Event
-    </a>
-    <div class="dropdown-menu" aria-labelledby="eventDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_event_index') }}">Event</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_event_series_index') }}">Event series</a>
-    </div>
-	</li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="projectDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Project
-    </a>
-    <div class="dropdown-menu" aria-labelledby="projectDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_clinical_trial_index') }}">Clinical trial</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_project_index') }}">Project</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_wikiproject_index') }}">WikiProject</a>
-    </div>
-
-	</li>
-	<li class="nav-item"><a class="nav-link" href="{{ url_for('app.show_award_index') }}">Award</a></li>
-  <li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="topicDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Topic
-    </a>
-    <div class="dropdown-menu" aria-labelledby="projectDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_topic_index') }}">General</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_disease_index') }}">Disease</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_taxon_index') }}">Taxon</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_gene_index') }}">Gene</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_protein_index') }}">Protein</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_pathway_index') }}">Pathway</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_chemical_index') }}">Chemical</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_chemical_element_index') }}">Chemical element</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_chemical_class_index') }}">Chemical class</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_lexeme_index') }}">Lexeme</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_ontology_index') }}">Ontology</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_software_index') }}">Software</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_use_index') }}">Use</a>
-    </div>
-  </li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="toolsDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Tools
-    </a>
-    <div class="dropdown-menu" aria-labelledby="toolsDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_id_to_quickstatements') }}">Identifier to Quickstatements</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_check_crossref') }}">Check Crossref</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_q_to_bibliography_templates') }}">Q to Bibliography templates</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_text_to_topics') }}">Text to topics</a>
-    </div>
-	</li>
-	<li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" id="helpDropdown" role="button" data-toggle="dropdown"
-      aria-haspopup="true" aria-expanded="false">
-      Help
-    </a>
-    <div class="dropdown-menu" aria-labelledby="helpDropdown">
-      <a class="dropdown-item" href="{{ url_for('app.show_about') }}">About</a>
-      <a class="dropdown-item" href="{{ url_for('app.index_statistics') }}">Statistics</a>
-      <a class="dropdown-item" href="{{ url_for('app.show_faq') }}">FAQ</a>
-    </div>
-	</li>
-    
-    </ul>
+{% set nav_search %}
     {% block nav_search %}
     <div class='nav nav-search'>
         <input class="form-control" type="text" id="searchterm" placeholder="Search..."/>
     </div>
     {% endblock %}
-  </div>
-</nav>
+{% endset %}
+{% include '_navbar.html' %}
 {% endblock %}
 
 {% block content %}

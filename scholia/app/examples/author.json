@@ -1,0 +1,123 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Example profiles",
+      "examples": [
+        {
+          "link": "/author/Q18618629",
+          "label": "Denny Vrandečić",
+          "text": "View the researcher profile for the Semantic Web researcher Denny Vrandečić. It shows his papers, co-authors, etc."
+        },
+        {
+          "link": "/author/Q97270",
+          "label": "Thomas C. Südhof",
+          "text": "View information about Thomas C. Südhof."
+        },
+        {
+          "link": "/author/Q2399315",
+          "label": "Leena Peltonen-Palotie",
+          "text": "View information about Leena Peltonen-Palotie."
+        },
+        {
+          "link": "/author/Q3063122",
+          "label": "Pardis Sabeti",
+          "text": "View information about Pardis Sabeti."
+        },
+        {
+          "link": "/author/Q4693015",
+          "label": "Agnes Binagwaho",
+          "text": "View information about Agnes Binagwaho."
+        },
+        {
+          "link": "/author/Q6152709",
+          "label": "Jane Shelby Richardson",
+          "text": "View information about Jane Shelby Richardson."
+        },
+        {
+          "link": "/author/Q18921408",
+          "label": "Alex Bateman",
+          "text": "View information about Alex Bateman, a British bioinformatician."
+        },
+        {
+          "link": "/author/Q24244119",
+          "label": "Didier Musso",
+          "text": "View information about Didier Musso."
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Comparisons",
+      "intro": "Scholia can show multiple authors together.",
+      "examples": [
+        {
+          "link": "/authors/Q80,Q6135847,Q30085536",
+          "label": "Tim Berners-Lee, James Hendler and Ruben Verborgh",
+          "text": "Compare three Semantic Web researchers."
+        },
+        {
+          "link": "/authors/Q20980928,Q24290415,Q24390693,Q26720269",
+          "label": "Finn Årup Nielsen, Ole Winther, Sune Lehmann and Morten Mørup",
+          "text": "Compare researchers at Cognitive Systems, Technical University of Denmark."
+        },
+        {
+          "link": "/authors/Q26837548,Q5398061,Q7666528",
+          "label": "Lars Juhl Jensen, Eske Willerslev, Søren Brunak",
+          "text": "Compare Copenhagen bioinformatics/genetics researchers."
+        },
+        {
+          "link": "/authors/Q37876,Q173746",
+          "label": "Natalie Portman and Paul Erdős"
+        },
+        {
+          "link": "/authors/Q38084489,Q38085379,Q38084725,Q38084995",
+          "label": "Anders Eklund, Anders Eklund, Anders Eklund, and Anders Eklund",
+          "text": "Where would we be without identifiers..."
+        },
+        {
+          "link": "/authors/Q71522746,Q28468766,Q28468763,Q24532211,Q24244119,Q24727868,Q78549817",
+          "label": "Teheipuaura Mariteragi-Helle, Maite Aubry, Jean-Claude Manuguerra, Van-Mai Cao-Lormeau, Didier Musso, Anita Teissier, Mike Kama",
+          "text": "Seven researchers studying infectious diseases in the Pacific region"
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirects",
+      "intro": "If you know the author by social account or identifier, you can look them up with:",
+      "examples": [
+        {
+          "link": "/orcid/0000-0002-5494-8126",
+          "label": "orcid/0000-0002-5494-8126",
+          "text": "Lookup 0000-0002-5494-8126 that is identifying Carol Greider."
+        },
+        {
+          "link": "/github/vedina",
+          "label": "github/vedina",
+          "text": "Redirect via GitHub username, here @vedina to Nina Jeliazkova."
+        },
+        {
+          "link": "/twitter/utafrith",
+          "label": "twitter/utafrith",
+          "text": "Look up by Twitter username @utafrith. This will identify the London-based researcher Uta Frith and redirect to her Scholia page."
+        },
+        {
+          "link": "/orcid/0000-0001-5916-0947",
+          "label": "orcid/0000-0001-5916-0947",
+          "text": "Lookup 0000-0001-5916-0947 that is identifying Magnus Manske."
+        },
+        {
+          "link": "/github/fnielsen",
+          "label": "github/fnielsen",
+          "text": "Redirect via GitHub username, here @fnielsen to Finn Årup Nielsen."
+        },
+        {
+          "link": "/viaf/59976288",
+          "label": "viaf/59976288",
+          "text": "Redirect via VIAF identifier, here to Ben Feringa"
+        }
+      ]
+    }
+  ]
+}

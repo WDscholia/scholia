@@ -918,6 +918,43 @@ function sparqlToShortInchiKey2(url, editURL, sparql, key, element, filename) {
 }
 
 
+function addShortInchiKeyFilter(sparql, inchikeys) {
+    // Replace the "# _shortkey_filter_" line with a filter on the first 14
+    // characters of the InChIKeys. Without valid InChIKeys, the query stays
+    // as it is.
+    var shortkeys = inchikeys
+        .filter((inchikey) => /^[A-Z]{14}-/.test(inchikey))
+        .map((inchikey) => inchikey.substring(0, 14));
+    if (shortkeys.length === 0 || shortkeys.length !== inchikeys.length) return sparql;
+    var conditions = [...new Set(shortkeys)].map(
+        (shortkey) => 'STRSTARTS(?InChIKey,"' + shortkey + '")');
+    return sparql.replace(/# _shortkey_filter_.*/, 'FILTER (' + conditions.join(' || ') + ')');
+}
+
+
+function sparqlToDataTableShortInchiKey2(url, editURL, sparql, q, element, filename) {
+    // Look up the InChIKeys of the chemical first, and add them to the query
+    // as fixed text: QLever then reads only the matching InChIKeys, not all.
+    var endpointUrl = extractConfig(sparql)["url"] || url || "https://query.wikidata.org/sparql";
+    var inchikeyQuery = '# tool: scholia\n' +
+        'SELECT ?inchikey WHERE { <http://www.wikidata.org/entity/' + q + '> ' +
+        '<http://www.wikidata.org/prop/direct/P235> ?inchikey }';
+    var settings = {
+        headers: { Accept: 'application/sparql-results+json' },
+        data: { query: inchikeyQuery },
+        dataType: 'json',
+    };
+
+    sparqlAjax(endpointUrl, settings).then(
+        (response) => response.results.bindings.map((binding) => binding.inchikey.value),
+        // if the lookup fails, the query still works, only slower
+        () => $.Deferred().resolve([])
+    ).then((inchikeys) => {
+        sparqlToDataTable2(url, editURL, addShortInchiKeyFilter(sparql, inchikeys), element, filename);
+    });
+}
+
+
 function askQuery2(endpointUrl, panel, askQuery, callback) {
     if (!endpointUrl) endpointUrl = "https://query.wikidata.org/sparql";
     // overwrite the central URLs of SPARQL specific URLs are found

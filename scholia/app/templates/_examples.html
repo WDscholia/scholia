@@ -1,0 +1,52 @@
+{# Cards with the examples of the landing pages, see scholia/examples.py #}
+
+{% macro site_html(text) -%}
+{# HTML of an example file, with its links to Scholia made relative to the root of the site #}
+{{ text | replace('href="/', 'href="' + url_for('app.index')) | safe }}
+{%- endmacro %}
+
+{% macro example_link(example) -%}
+{% set link = example.link -%}
+<a href="{{ url_for('app.index') + link[1:] if link.startswith('/') else link }}">{{ example.label }}</a>
+{%- endmacro %}
+
+{# One card per group. The optional caller adds content to the card of a group. #}
+{% macro example_cards(groups, show_aspect=false) %}
+<div class="row mb-3">
+  {% for group in groups if group.examples %}
+  <div class="{{ 'col-lg-4' if loop.length > 2 else 'col-lg' }} mb-4">
+    <div class="card h-100 box-shadow">
+      <div class="card-header">
+        <h4 class="my-0 font-weight-normal">{{ group.title }}</h4>
+      </div>
+      <div class="card-body">
+        {% if group.intro %}<p>{{ site_html(group.intro) }}</p>{% endif %}
+        {% if show_aspect or group.examples | selectattr('text', 'defined') | list %}
+        <dl>
+          {% for example in group.examples %}
+          <dt>{{ example_link(example) }}{% if show_aspect %} <small class="text-muted">{{ example.aspect | replace('-', ' ') }}</small>{% endif %}</dt>
+          <dd>{{ site_html(example.text or '') }}</dd>
+          {% endfor %}
+        </dl>
+        {% else %}
+        <ul>
+          {% for example in group.examples %}
+          <li>{{ example_link(example) }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if caller %}{{ caller(group) }}{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# The examples of an aspect with a heading, or nothing if it has none #}
+{% macro example_section(groups) %}
+{% if groups %}
+<h2 id="examples">Examples</h2>
+{{ example_cards(groups) }}
+{% endif %}
+{% endmacro %}

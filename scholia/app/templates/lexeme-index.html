@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "lexeme-index" %}
 {% block title %}Lexeme - Scholia{% endblock %}
@@ -16,5 +17,6 @@
 
 <table class="table table-hover" id="lexemes-table"></table>
 
+{{ examples.example_section(aspect_examples('lexeme')) }}
 
 {% endblock %}

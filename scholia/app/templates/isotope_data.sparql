@@ -1,0 +1,127 @@
+# title: data for this isotope
+PREFIX target: <http://www.wikidata.org/entity/{{ q }}>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX psv: <http://www.wikidata.org/prop/statement/value/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?description ?value ?valueUrl WHERE {
+  {
+    SELECT (1 AS ?order) ("Element" AS ?description) ?value ?valueUrl {
+      target: wdt:P1086 ?protons .
+      ?element wdt:P1086 ?protons ;
+               wdt:P31 wd:Q11344 ;
+               rdfs:label ?value .
+      FILTER (LANG(?value) = 'en')
+      BIND (CONCAT("../chemical-element/", SUBSTR(STR(?element), 32)) AS ?valueUrl)
+    }
+  }
+  UNION {
+    SELECT (2 AS ?order) ("Protons" AS ?description) ?value {
+      target: wdt:P1086 ?protons .
+      BIND (xsd:integer(?protons) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (3 AS ?order) ("Neutrons" AS ?description) ?value {
+      target: wdt:P1148 ?neutrons .
+      BIND (xsd:integer(?neutrons) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (4 AS ?order) ("Mass number" AS ?description) ?value {
+      target: wdt:P1086 ?protons ;
+              wdt:P1148 ?neutrons .
+      BIND (xsd:integer(?protons + ?neutrons) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (5 AS ?order) ("Half-life" AS ?description) ?value {
+      target: p:P2114 ?statement .
+      ?statement a wikibase:BestRank ;
+                 psv:P2114 ?quantity .
+      ?quantity wikibase:quantityAmount ?amount ;
+                wikibase:quantityUnit ?unit .
+      OPTIONAL {
+        ?unit rdfs:label ?unit_label .
+        FILTER (LANG(?unit_label) = 'en')
+      }
+      BIND (IF(?unit = wd:Q199, "", COALESCE(CONCAT(" ", ?unit_label), "")) AS ?suffix)
+      BIND (CONCAT(STR(?amount), ?suffix) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (6 AS ?order) ("Mass" AS ?description) ?value {
+      target: p:P2067 ?statement .
+      ?statement a wikibase:BestRank ;
+                 psv:P2067 ?quantity .
+      ?quantity wikibase:quantityAmount ?amount ;
+                wikibase:quantityUnit ?unit .
+      OPTIONAL {
+        ?unit rdfs:label ?unit_label .
+        FILTER (LANG(?unit_label) = 'en')
+      }
+      BIND (IF(?unit = wd:Q199, "", COALESCE(CONCAT(" ", ?unit_label), "")) AS ?suffix)
+      BIND (CONCAT(STR(?amount), ?suffix) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (7 AS ?order) ("Mass excess" AS ?description) ?value {
+      target: p:P2160 ?statement .
+      ?statement a wikibase:BestRank ;
+                 psv:P2160 ?quantity .
+      ?quantity wikibase:quantityAmount ?amount ;
+                wikibase:quantityUnit ?unit .
+      OPTIONAL {
+        ?unit rdfs:label ?unit_label .
+        FILTER (LANG(?unit_label) = 'en')
+      }
+      BIND (IF(?unit = wd:Q199, "", COALESCE(CONCAT(" ", ?unit_label), "")) AS ?suffix)
+      BIND (CONCAT(STR(?amount), ?suffix) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (8 AS ?order) ("Binding energy" AS ?description) ?value {
+      target: p:P2154 ?statement .
+      ?statement a wikibase:BestRank ;
+                 psv:P2154 ?quantity .
+      ?quantity wikibase:quantityAmount ?amount ;
+                wikibase:quantityUnit ?unit .
+      OPTIONAL {
+        ?unit rdfs:label ?unit_label .
+        FILTER (LANG(?unit_label) = 'en')
+      }
+      BIND (IF(?unit = wd:Q199, "", COALESCE(CONCAT(" ", ?unit_label), "")) AS ?suffix)
+      BIND (CONCAT(STR(?amount), ?suffix) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (9 AS ?order) ("Natural abundance" AS ?description) ?value {
+      target: p:P2374 ?statement .
+      ?statement a wikibase:BestRank ;
+                 psv:P2374 ?quantity .
+      ?quantity wikibase:quantityAmount ?amount ;
+                wikibase:quantityUnit ?unit .
+      OPTIONAL {
+        ?unit rdfs:label ?unit_label .
+        FILTER (LANG(?unit_label) = 'en')
+      }
+      BIND (IF(?unit = wd:Q199, "", COALESCE(CONCAT(" ", ?unit_label), "")) AS ?suffix)
+      BIND (CONCAT(STR(?amount), ?suffix) AS ?value)
+    }
+  }
+  UNION {
+    SELECT (10 AS ?order) ("Spin" AS ?description) ?value {
+      target: wdt:P1122 ?value .
+    }
+  }
+  UNION {
+    SELECT (11 AS ?order) ("Parity" AS ?description) ?value {
+      target: wdt:P1123 ?parity .
+      BIND (IF(?parity > 0, "+", "-") AS ?value)
+    }
+  }
+}
+ORDER BY ?order

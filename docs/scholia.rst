@@ -36,6 +36,22 @@ scholia.aspectclasses module
    :undoc-members:
    :show-inheritance:
 
+scholia.aspects module
+----------------------
+
+.. automodule:: scholia.aspects
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+scholia.examples module
+-----------------------
+
+.. automodule:: scholia.examples
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 scholia.github module
 ---------------------
 

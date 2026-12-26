@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/isotope/Q840660",
+          "label": "Carbon-14",
+          "text": "View information about the isotope used for radiocarbon dating."
+        },
+        {
+          "link": "/isotope/Q3658306",
+          "label": "Carbon-8",
+          "text": "View information about a very short-lived isotope of carbon."
+        },
+        {
+          "link": "/isotope/Q2373354",
+          "label": "Technetium-99m",
+          "text": "View information about a nuclear isomer."
+        }
+      ]
+    }
+  ]
+}

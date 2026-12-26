@@ -55,11 +55,40 @@ The sections are:
     stricter, and pages such as ``/orcid/...`` may fail.
 
 ``[aspects]``
-    The aspects the instance shows, or ``all``.
+    The aspects the instance shows, or ``all``. The topic aspect always
+    works, because items of other aspects are shown as a topic. The front
+    page and the menu bar only show it if it is listed.
+
+``[landing-page]``
+    The examples on the front page: how many ``profiles``, ``combinations``
+    and ``redirects`` to show, and the ``aspects`` to take them from first,
+    see `Examples on the landing pages`_.
 
 ``[aspect-cache]``
     The cache file, see `Aspect cache`_. On Toolforge use an absolute
     path, so that the web service and the cache job use the same file.
+
+Examples on the landing pages
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Each aspect has its own examples, in a JSON file in
+``scholia/app/examples/``, such as ``chemical-class.json``. The landing
+page of the aspect shows all of them. See ``scholia/examples.py`` for the
+format. After a change, restart the web application.
+
+The front page shows some examples of each aspect. The aspects take turns:
+first the first example of each aspect, then the second of each, and so on.
+So put the best examples first in each file. The ``[landing-page]`` section
+of ``scholia.ini`` sets the numbers, and which aspects go first. The other
+aspects follow in alphabetical order:
+
+.. code-block:: ini
+
+    [landing-page]
+    aspects = chemical, chemical-class, chemical-element
+    profiles = 6
+    combinations = 4
+    redirects = 6
 
 Toolforge
 ~~~~~~~~~
@@ -224,7 +253,9 @@ A URL with only an item, such as ``/Q42``, redirects to the page of the
 item's aspect, such as ``/author/Q42``. Scholia takes that aspect from the
 cache. Items that are not in the cache go to the topic aspect, from where
 users can switch to any other aspect. Some redirects from other
-identifiers end there too, such as ``/twitter/...``.
+identifiers end there too, such as ``/twitter/...``. On an instance that
+shows only some aspects (``[aspects]`` in `scholia.ini`_), items of the
+other aspects go to the topic aspect as well.
 
 The web application checks once a minute whether the file was replaced by
 a refresh, so it needs no restart. Without a cache file, every item goes to
@@ -234,7 +265,8 @@ more than two days old.
 The ``/backend`` page shows the state of the cache: when it was built, how
 long ago, and how many rows it has, or that it is missing. With the header
 ``Accept: application/json``, it also gives the rows per aspect. The
-``/statistics`` page shows the rows per aspect as a table.
+``/statistics`` page shows the rows per aspect as a table, for the enabled
+aspects only.
 
 Configuration
 ~~~~~~~~~~~~~
@@ -261,14 +293,15 @@ The ``[aspect-cache]`` section of ``scholia.ini`` sets:
 Some aspects only
 ~~~~~~~~~~~~~~~~~
 
-An instance that shows only a few aspects can build a smaller cache,
-much faster:
+An instance that shows only a few aspects (``[aspects]`` in
+`scholia.ini`_) can build a smaller cache, much faster, for those aspects:
 
 .. code-block:: sh
 
-    $ scholia refresh-aspect-cache --aspects=chemical,chemical_class
+    $ scholia refresh-aspect-cache --aspects=chemical,chemical-class
 
-Items of other aspects are then not in the cache.
+Items of other aspects are then not in the cache, and go to the topic
+aspect, as they would anyway on that instance.
 
 Run time
 ~~~~~~~~

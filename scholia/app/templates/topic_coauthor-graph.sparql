@@ -8,12 +8,12 @@ SELECT ?author1 ?author1Label ?rgb ?author2 ?author2Label WHERE {
   {
     SELECT ?author2 ?author1 (COUNT(?work) AS ?count2) WHERE {
       # Find works with the topic
-      ?work wdt:P921/(wdt:P31*/wdt:P279* | wdt:P361+ | wdt:P1269+) target: .
+      ?work wdt:P921/(wdt:P279* | wdt:P31/wdt:P279* | wdt:P361+ | wdt:P1269+) target: .
 
       {
         SELECT (COUNT(?work) AS ?count1) ?author1 WHERE {
           # Find works with the topic
-          ?work wdt:P921/(wdt:P31*/wdt:P279* | wdt:P361+ | wdt:P1269+) target: .
+          ?work wdt:P921/(wdt:P279* | wdt:P31/wdt:P279* | wdt:P361+ | wdt:P1269+) target: .
           ?work wdt:P50 ?author1 .
         }
         GROUP BY ?author1

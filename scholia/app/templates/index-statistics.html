@@ -51,7 +51,8 @@ fetch({{ stats_url | tojson }})
     {% if aspects %}
     <p>
       Counted on {{ aspect_cache.created[:10] }}. An item can be counted for
-      more than one aspect. Works include the scholarly articles.
+      more than one aspect.
+      {% if aspect_enabled('work') %}Works include the scholarly articles.{% endif %}
     </p>
 
     <table class="table table-hover" id="aspects-table">

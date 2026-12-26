@@ -1,0 +1,31 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/software/Q5140318",
+          "label": "CodonCode Aligner"
+        },
+        {
+          "link": "/software/Q1635410",
+          "label": "NLTK"
+        },
+        {
+          "link": "/software/Q32998961",
+          "label": "Stanford CoreNLP"
+        },
+        {
+          "link": "/software/Q1204300",
+          "label": "STATA"
+        },
+        {
+          "link": "/software/Q41566485",
+          "label": "SPM",
+          "text": "(statistical parametric mapping)"
+        }
+      ]
+    }
+  ]
+}

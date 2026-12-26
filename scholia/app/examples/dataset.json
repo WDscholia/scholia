@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/dataset/Q134238751",
+          "label": "Palmer Archipelago Penguins Data",
+          "text": "Dataset consisting of experimental feature measurements of three species of penguins"
+        },
+        {
+          "link": "/dataset/Q1767082",
+          "label": "Diplomatarium Norvegicum",
+          "text": "Catalogue of books containing the texts of documents and letters from Norway older than 1590"
+        },
+        {
+          "link": "/dataset/Q69644056",
+          "label": "Jean-Claude Bradley Open Melting Point Dataset",
+          "text": "Curated dataset of chemical structures and their melting points with a CC0 license"
+        },
+        {
+          "link": "/dataset/Q111095569",
+          "label": "SoMeSci - Software Mentions in Science",
+          "text": "Dataset linking journal articles to software mentioned in that article"
+        }
+      ]
+    }
+  ]
+}

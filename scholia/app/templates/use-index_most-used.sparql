@@ -6,9 +6,15 @@ SELECT ?count ?use ?useLabel (CONCAT("/use/", SUBSTR(STR(?use),32)) AS ?useUrl) 
   {
     {
       SELECT (COUNT(DISTINCT ?work) AS ?count) ?use (SAMPLE(?work) AS ?example_use) (SAMPLE(?described_by) AS ?described_by_example) WHERE {
-        ?work wdt:P2283 | wdt:P4510 ?use .
+        # First the works that use something: far fewer than all scholarly works
+        {
+          SELECT ?work ?use ?work_type WHERE {
+            ?work wdt:P2283 | wdt:P4510 ?use .
+            ?work wdt:P31 ?work_type .
+          }
+        }
         ?use wdt:P31/wdt:P279* wd:Q7397 .
-        ?work wdt:P31/wdt:P279* wd:Q386724 .
+        ?work_type wdt:P279* wd:Q386724 .
         ?use wdt:P1343 ?described_by .
       }
       GROUP BY ?use
@@ -17,9 +23,15 @@ SELECT ?count ?use ?useLabel (CONCAT("/use/", SUBSTR(STR(?use),32)) AS ?useUrl) 
     {{ sparql_helpers.labels(["?described_by_example"], languages) }}
   } UNION {
     SELECT (COUNT(DISTINCT ?work) AS ?count) ?use (SAMPLE(?work) AS ?example_use) WHERE {
-      ?work wdt:P2283 | wdt:P4510 ?use .
+      # First the works that use something: far fewer than all scholarly works
+      {
+        SELECT ?work ?use ?work_type WHERE {
+          ?work wdt:P2283 | wdt:P4510 ?use .
+          ?work wdt:P31 ?work_type .
+        }
+      }
       ?use wdt:P31/wdt:P279* wd:Q7397 .
-      ?work wdt:P31/wdt:P279* wd:Q386724 .
+      ?work_type wdt:P279* wd:Q386724 .
       FILTER NOT EXISTS { ?use wdt:P1343 ?described_by }
     }
     GROUP BY ?use

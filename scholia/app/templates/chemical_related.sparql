@@ -1,13 +1,19 @@
 {% import 'sparql-helpers.sparql' as sparql_helpers -%}
+# Wikidata Split Main Next:
+#sparql_endpoint = https://query-next.wikidata.org/sparql
+#sparql_editurl = https://query-next.wikidata.org/#
+#sparql_embedurl = https://query-next.wikidata.org/embed.html#
 # title: related chemical structures
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 SELECT ?mol ?molLabel ?InChIKey ?CAS ?ChemSpider ?PubChem_CID {
-  wd:{{ q }} wdt:P235 ?queryKey .
-  ?mol wdt:P235 ?InChIKey .
-  BIND (SUBSTR(?queryKey,1,14) AS ?queryKeyShort)
-  FILTER (REGEX(?InChIKey,CONCAT("^",?queryKeyShort)))
-  FILTER (?InChIKey != ?queryKey)
+  {
+    SELECT DISTINCT ?mol ?InChIKey WHERE {
+      ?mol wdt:P235 ?InChIKey .
+      # _shortkey_filter_ (scholia.js puts a faster filter with fixed text here)
+      FILTER (?mol != wd:{{ q }})
+    }
+  }
   OPTIONAL {
     ?mol wdt:P231 ?CAS
   }
