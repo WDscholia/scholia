@@ -1,0 +1,32 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/protein/Q424728",
+          "label": "P53",
+          "text": "Tumor protein p53 in <em>Homo sapiens</em>."
+        },
+        {
+          "link": "/protein/Q21109365",
+          "label": "HTR4",
+          "text": "Serotonin receptor 4 in <em>Homo sapiens</em>."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/uniprot/P02649",
+          "label": "uniprot/P02649",
+          "text": "Information on Apolipoprotein E based on the UniProt identifier."
+        }
+      ]
+    }
+  ]
+}

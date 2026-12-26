@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/ontology/Q135085",
+          "label": "Gene Ontology"
+        },
+        {
+          "link": "/ontology/Q1389366",
+          "label": "Friends of a Friend (FOAF)"
+        },
+        {
+          "link": "/ontology/Q902623",
+          "label": "Ontology of Chemical Entities of Biological Interest (ChEBI)"
+        },
+        {
+          "link": "/ontology/Q55118620",
+          "label": "Software Ontology"
+        }
+      ]
+    }
+  ]
+}

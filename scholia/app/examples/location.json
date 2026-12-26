@@ -1,0 +1,68 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Profiles",
+      "examples": [
+        {
+          "link": "/location/Q5465",
+          "label": "Cape Town"
+        },
+        {
+          "link": "/location/Q859718",
+          "label": "Cerro Paranal"
+        },
+        {
+          "link": "/location/Q123766",
+          "label": "Charlottesville"
+        },
+        {
+          "link": "/location/Q1748",
+          "label": "Copenhagen"
+        },
+        {
+          "link": "/location/Q211970",
+          "label": "Entebbe"
+        },
+        {
+          "link": "/location/Q1309",
+          "label": "Maastricht"
+        },
+        {
+          "link": "/location/Q46747",
+          "label": "Sendai"
+        },
+        {
+          "link": "/location/Q933",
+          "label": "South Pole"
+        },
+        {
+          "link": "/location/Q791",
+          "label": "Taumatawhakatangihangakoauauotamateapokaiwhenuakitanatahu"
+        },
+        {
+          "link": "/location/Q3806",
+          "label": "Tübingen"
+        }
+      ]
+    },
+    {
+      "kind": "combination",
+      "title": "Subaspects",
+      "examples": [
+        {
+          "link": "/location/Q3806/topic/Q52",
+          "label": "Tübingen and Wikipedia"
+        },
+        {
+          "link": "/location/Q1748/topic/Q2539",
+          "label": "Copenhagen and machine learning"
+        },
+        {
+          "link": "/location/Q2239/topic/Q179965",
+          "label": "Kongens Lyngby and EEG"
+        }
+      ]
+    }
+  ]
+}

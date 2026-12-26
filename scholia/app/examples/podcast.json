@@ -1,0 +1,62 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Podcasts",
+      "examples": [
+        {
+          "link": "/podcast/Q124363332",
+          "label": "Science, Quickly",
+          "text": "(English)"
+        },
+        {
+          "link": "/podcast/Q124360854",
+          "label": "JOSSCast: Open Source for Researchers",
+          "text": "(English)"
+        },
+        {
+          "link": "/podcast/Q64023922",
+          "label": "Wikipediapodden",
+          "text": "(Swedish)"
+        },
+        {
+          "link": "/podcast/Q124262264",
+          "label": "De Nedersaksen",
+          "text": "(Dutch)"
+        }
+      ]
+    },
+    {
+      "kind": "profile",
+      "title": "Podcast Seasons",
+      "examples": [
+        {
+          "link": "/podcast-season/Q69152103",
+          "label": "Within the Wires season 1",
+          "text": "(English)"
+        },
+        {
+          "link": "/podcast-season/Q116869651",
+          "label": "Das kleine Fernsehballett, season 12",
+          "text": "(German)"
+        }
+      ]
+    },
+    {
+      "kind": "profile",
+      "title": "Podcast Episodes",
+      "examples": [
+        {
+          "link": "/podcast-episode/Q61041513",
+          "label": "#46 - Entropy",
+          "text": "(Polish)"
+        },
+        {
+          "link": "/podcast-episode/Q67590634",
+          "label": "Wiki Loves Monuments, kvinnoprojekt, skrivstugor",
+          "text": "(Swedish)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "title": "Examples",
+      "examples": [
+        {
+          "link": "/P50",
+          "label": "Author"
+        },
+        {
+          "link": "/P1416",
+          "label": "Afiliation"
+        },
+        {
+          "link": "/P2860",
+          "label": "Cities work"
+        },
+        {
+          "link": "/P108",
+          "label": "Employer"
+        },
+        {
+          "link": "/P166",
+          "label": "Award received"
+        },
+        {
+          "link": "/P4844",
+          "label": "Research intervention"
+        },
+        {
+          "link": "/P463",
+          "label": "Member of"
+        },
+        {
+          "link": "/P1416",
+          "label": "Afiliation"
+        },
+        {
+          "link": "/P821",
+          "label": "Speaker"
+        },
+        {
+          "link": "/P664",
+          "label": "Organizer of"
+        },
+        {
+          "link": "/P710",
+          "label": "Participant"
+        }
+      ]
+    }
+  ]
+}

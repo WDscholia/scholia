@@ -19,6 +19,7 @@ setup(
     package_data={
         "scholia": [
             "data/*",
+            "app/examples/*",
             "app/templates/*",
             "app/static/*",
             "app/static/css/*",

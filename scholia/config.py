@@ -27,6 +27,15 @@ rest_api_endpoint = https://www.wikidata.org/w/rest.php
 # QLever statistics (JSON), for the number of triples on /statistics
 stats_url = https://qlever.dev/api/wikidata?cmd=stats
 
+[landing-page]
+# Examples on the front page: the number of profiles, combinations of items,
+# and redirects of identifiers. The aspects take turns, those listed here
+# first, then the others. The examples are in scholia/app/examples/.
+aspects = author, organization, topic, use, venue, publisher, work
+profiles = 6
+combinations = 4
+redirects = 6
+
 [requests]
 # Wikimedia's rate limits are stricter without a full URL or an email address
 user_agent = Scholia/0.3 (https://scholia.toolforge.org/)

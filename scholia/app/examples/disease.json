@@ -1,0 +1,47 @@
+{
+  "groups": [
+    {
+      "kind": "profile",
+      "title": "Single items",
+      "examples": [
+        {
+          "link": "/disease/Q41112",
+          "label": "Schizophrenia",
+          "text": "A mental disorder characterized by continuous or relapsing episodes of psychosis."
+        },
+        {
+          "link": "/disease/Q431643",
+          "label": "Microcephaly",
+          "text": "A medical condition involving a smaller-than-normal head."
+        },
+        {
+          "link": "/disease/Q917357",
+          "label": "Rett syndrome",
+          "text": "A genetic disorder that typically becomes apparent after 6–18 months of age and almost exclusively in females."
+        },
+        {
+          "link": "/disease/Q8071861",
+          "label": "Zika fever",
+          "text": "An infectious disease caused by the Zika virus."
+        },
+        {
+          "link": "/disease/Q10863074",
+          "label": "Fatty liver disease",
+          "text": "A condition where excess fat builds up in the liver."
+        }
+      ]
+    },
+    {
+      "kind": "redirect",
+      "title": "Redirecting",
+      "intro": "If you know the identifier, then Scholia can make a lookup based on the identifier:",
+      "examples": [
+        {
+          "link": "/omim/137580",
+          "label": "omim/137580",
+          "text": "Look up OMIM ID 137580. This will redirect to Tourette syndrome."
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import '_examples.html' as examples %}
 
 {% set aspect = "language-index" %}
 {% block title %}Language - Scholia{% endblock %}
@@ -19,6 +20,7 @@
 
 <table class="table table-hover" id="works-written-in-the-language-table"></table>
 
+{{ examples.example_section(aspect_examples('language')) }}
 
 {% endblock %}
 
