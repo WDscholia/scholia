@@ -9,12 +9,9 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 SELECT ?mol ?molLabel ?InChIKey ?CAS ?ChemSpider ?PubChem_CID {
   {
     SELECT DISTINCT ?mol ?InChIKey WHERE {
-      wd:{{ q }} wdt:P235 ?queryKey .
-      BIND (SUBSTR(?queryKey,1,14) AS ?queryKeyShort)
       ?mol wdt:P235 ?InChIKey .
       # _shortkey_filter_ (scholia.js puts a faster filter with fixed text here)
-      FILTER (STRSTARTS(?InChIKey,?queryKeyShort))
-      FILTER (?InChIKey != ?queryKey)
+      FILTER (?mol != wd:{{ q }})
     }
   }
   OPTIONAL {
